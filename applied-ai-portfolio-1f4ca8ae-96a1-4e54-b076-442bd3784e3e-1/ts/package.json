@@ -1,0 +1,19 @@
+{
+  "name": "llmops-ts-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript port of the offline LLM request-stream monitor (windowed latency percentiles, proxy rates, PSI/KS drift) with strict span-style JSONL trace loading and a replay CLI.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test dist/test/stats.test.js dist/test/traces.test.js dist/test/monitor.test.js dist/test/cli.test.js dist/test/parity.test.js",
+    "smoke": "node dist/src/cli.js --selfcheck --seed 17"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

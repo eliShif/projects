@@ -69,3 +69,20 @@ Details and limitations: [docs/application-54a5d041.md](docs/application-54a5d04
 | `synthetic_records`, `SCENARIOS`, `run_demo`, `main` | Seeded request streams with injectable faults, the finite check and the CLI (`--out`, `--replay`, `--model-dir`) | `measurement.RunRecord`, `common.write_json` |
 
 Data flow: `make_cases` + prompt version + generator → parsed and scored rows → outcome matrix → paired comparison. In parallel, `synthetic_records` (or a loaded trace file) → `monitor` → windows and alerts. Spans from the comparison run are exported and reloaded as the trace round-trip check. Tests: `tests/test_llm_quality_ops.py` (`CaseTests`, `ParsingAndScoringTests`, `PromptComparisonTests`, `StatisticsTests`, `MonitorTests`, `TraceTests`, `CommandLineTests`).
+
+## TypeScript LLM-ops monitor (`ts/`)
+
+Details and limitations: [docs/application-54a5d041.md](docs/application-54a5d041.md). A new, self-contained npm package; the Python modules above are the reference and are not changed.
+
+| File | Responsibility | Python counterpart |
+|---|---|---|
+| `ts/src/stats.ts` | `percentile`, `median`, `latencyStats`, `wilson`, `psi` (reference-quantile bins, constant-reference handling via `nextUp`), `ksStatistic`, `ksCritical`, `ValidationError` | `percentile`, `latency_stats`, `psi`, `ks_statistic`, `ks_critical`, `common.wilson` |
+| `ts/src/traces.ts` | Span and record types, `validateSpans`, line-numbered `parseTracesJsonl` / `loadTracesJsonl`, no-overwrite `exportTracesJsonl`, `requestSpans`, `validateRecord`, `recordsFromSpans`, `spansFromRecords` | `validate_spans`, `load_traces_jsonl`, `export_traces_jsonl`, `request_spans`, `validate_record`, `records_from_spans`, `spans_from_records` |
+| `ts/src/monitor.ts` | `MonitorConfig` defaults and validation, `monitor` (window bucketing, latency ratio, Wilson rate rule with two-sided abstention, PSI/KS drift, `insufficient_data` windows) | `MonitorConfig`, `monitor` |
+| `ts/src/synthetic.ts` | Seeded record generator with overridable parameters, `SCENARIOS`, `scenarioStream`, `runSelfCheck` (the smoke run) | `synthetic_records`, `SCENARIOS`, `run_demo` (monitoring part) |
+| `ts/src/replay.ts` | `replayRecords`, `replayTraceFile`; result shape equals the Python `--replay` output | `_replay` |
+| `ts/src/cli.ts` | `--selfcheck`, `--write-fixture`, `--replay`; exit codes 0 / 3 / 2 / 1 | `main` |
+| `ts/test/*.test.ts` | `stats`, `traces`, `monitor`, `cli` and `parity` suites on `node:test`; `helpers.ts` holds shared utilities | `tests/test_llm_quality_ops.py` |
+| `tests/test_llmops_typescript.py` | Runs `npm --prefix ts test` from the Python discovery command | none |
+
+Data flow: `syntheticRecords` (or a trace file read by `loadTracesJsonl` → `recordsFromSpans`) → `monitor` → windows and alerts → `replayRecords` output. Parity tests write a trace file with `exportTracesJsonl`, replay it with `replayTraceFile` and with `python -m portfolio.llm_quality_ops --replay`, and compare status, window count, alert kinds and each alert. Build output goes to `ts/dist/` and dependencies to `ts/node_modules/`, both already ignored by `.gitignore`.

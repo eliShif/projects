@@ -1,0 +1,27 @@
+# Historical and supporting records
+
+These original records are retained without moving or rewriting their contents. They are not all current validation reports. Follow [the current documentation](DOCUMENTATION.md) first; each research report describes its own dataset, date and experimental scope.
+
+- [CODE_MAP.verified-fdfa76eca15f.md](CODE_MAP.verified-fdfa76eca15f.md)
+- [docs/agent-evaluation.md](docs/agent-evaluation.md)
+- [docs/application-54a5d041.md](docs/application-54a5d041.md)
+- [docs/application-bff5013d.md](docs/application-bff5013d.md)
+- [docs/application-bff5013d.verified-8037fd51d831.md](docs/application-bff5013d.verified-8037fd51d831.md)
+- [docs/coverage.md](docs/coverage.md)
+- [docs/coverage.verified-9ece6c9bc36b.md](docs/coverage.verified-9ece6c9bc36b.md)
+- [docs/edge-measurement.md](docs/edge-measurement.md)
+- [docs/edge-vision.md](docs/edge-vision.md)
+- [docs/evidence-agent.md](docs/evidence-agent.md)
+- [docs/evidence-failure-analysis.md](docs/evidence-failure-analysis.md)
+- [docs/operations.md](docs/operations.md)
+- [docs/security-telemetry.md](docs/security-telemetry.md)
+- [docs/small-lm.md](docs/small-lm.md)
+- [DOCUMENTATION.verified-4cef5a3f8fad.md](DOCUMENTATION.verified-4cef5a3f8fad.md)
+- [DOCUMENTATION.verified-93db5a5cc075.md](DOCUMENTATION.verified-93db5a5cc075.md)
+- [EXERCISES.verified-21242e3be84c.md](EXERCISES.verified-21242e3be84c.md)
+- [HISTORY.verified-1900863406b6.md](HISTORY.verified-1900863406b6.md)
+- [HISTORY.verified-5946c5d07ca5.md](HISTORY.verified-5946c5d07ca5.md)
+- [README.verified-18ad3c496d5e.md](README.verified-18ad3c496d5e.md)
+- [README.verified-4d79712c9997.md](README.verified-4d79712c9997.md)
+- [README.verified-5bbd74a9fbb8.md](README.verified-5bbd74a9fbb8.md)
+- [README.verified-66cc6aca0583.md](README.verified-66cc6aca0583.md)

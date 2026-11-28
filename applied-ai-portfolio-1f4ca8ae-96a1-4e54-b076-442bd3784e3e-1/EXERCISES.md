@@ -120,3 +120,26 @@ Change exercises:
 - Extend `export_traces_jsonl` to rotate files by size, keeping the refuse-to-overwrite rule, and add tests for a span whose trace is split across files (the loader should reject it or merge it explicitly).
 - Replace the lexical `retrieval_score` with the TF-IDF retriever in `portfolio/retrieval.py`, and check that the drift test on retrieval score still separates a shifted stream from the control.
 - Run `--model-dir` with a small local model, record the run with `--out`, and write down which expectations in `run_demo` should not be asserted for a real model and why.
+
+## 9. TypeScript monitor and Python parity (`ts/`)
+
+Walkthrough. Run `npm --prefix ts install`, then `node ts/dist/src/cli.js --selfcheck --seed 17` after `npm --prefix ts run build`, and read the JSON summary. Read the sources in this order: `ts/src/stats.ts` → `ts/src/traces.ts` → `ts/src/monitor.ts` → `ts/src/replay.ts` → `ts/src/cli.ts`. Then write a fixture with `--write-fixture /tmp/spike.jsonl --scenario latency_spike`, replay it with `node ts/dist/src/cli.js --replay /tmp/spike.jsonl` and with `.venv/bin/python -m portfolio.llm_quality_ops --replay /tmp/spike.jsonl --reference-count 600`, and compare the two outputs field by field. Finally read `ts/test/parity.test.ts` to see which fields the test compares and with what tolerance.
+
+Questions:
+
+- Why does the parity test share trace files between the implementations instead of sharing seeds? What would a shared-seed comparison require that the two random generators cannot provide?
+- `psi` uses NumPy's linear quantile definition, including the `gamma >= 0.5` branch. What kind of input would expose a one-ulp difference in a bin edge, and why are the edges unlikely to matter for continuous data?
+- Why does a constant reference feature need `nextUp`? Which bin does a current value equal to the constant fall in, and which bins do smaller and larger values fall in?
+- The TypeScript loader uses `JSON.parse`, which rejects `NaN`, while Python's `json.loads` accepts it. Where does each implementation reject a non-finite number, and does the difference change any exit code?
+- Which parity assertions would still pass if both implementations shared the same bug in the Wilson rule, and what independent check in `ts/test/stats.test.ts` guards against that?
+- The Python discovery command runs the TypeScript suite through `tests/test_llmops_typescript.py`. What are the failure modes of that nesting (missing `npm`, missing install, a TypeScript failure) and how does each surface?
+- Why do the self-check and the tests treat `--seed` as an integer only, and what does the CLI do for `--seed 1.5`?
+
+Change exercises:
+
+- Add a fixed absolute latency budget alert (milliseconds) to both `ts/src/monitor.ts` and `portfolio/llm_quality_ops.py`, with firing and non-firing tests in each language and a parity case.
+- Add a `p50_ms` ratio alert in TypeScript only, then extend the parity test so that it fails until the Python side matches. Decide which side should change.
+- Add a consecutive-window rule (alert after two bad windows) as an option in `makeConfig`, and test the trade-off between delay and false alarms on the control stream.
+- Make `parseTracesJsonl` stream a large file line by line instead of reading it whole, keeping the line-numbered errors, and add a test with a malformed line late in a large file.
+- Replace the hand-written `nextUp` with a different approach and keep the constant-reference tests unchanged.
+- Add a gradual-drift scenario (a shift that grows over windows) to `ts/src/synthetic.ts` and record in `docs/application-54a5d041.md` how detection delay differs from the fixed-size shifts. Document the result as synthetic.

@@ -183,3 +183,51 @@ Scope: offline replay on synthetic data. The default generator is a deterministi
 ## Current version
 
 The current version of this document is [README.verified-18ad3c496d5e.md](README.verified-18ad3c496d5e.md).
+
+## TypeScript LLM-ops monitor with Python parity (offline)
+
+The `ts/` package is a TypeScript implementation of the monitoring half of `portfolio/llm_quality_ops.py`. It loads span-style JSONL traces with strict validation, converts them to request records, computes windowed statistics (p50/p95/p99 latency, invalid-citation / ungrounded / format-failure / abstention rates with a Wilson-interval rule, PSI and Kolmogorov-Smirnov drift) and replays a trace file through the monitor from a CLI with defined exit codes. The Python module is not modified; it serves as the reference that the TypeScript tests compare against on identical trace files. Design notes, requirement coverage and limitations: [docs/application-54a5d041.md](docs/application-54a5d041.md).
+
+Prerequisites: Node.js 18.3 or newer with npm, and the Python environment described above (the parity tests call `.venv/bin/python -m portfolio.llm_quality_ops --replay`).
+
+Install, build, test and smoke run (all from the repository root):
+
+```sh
+npm --prefix ts install
+npm --prefix ts run build
+npm --prefix ts test
+node ts/dist/src/cli.js --selfcheck --seed 17
+.venv/bin/python -m unittest tests.test_llmops_typescript -v
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+- `npm --prefix ts test` compiles with `tsc` and runs the `node:test` suites in `ts/test/`: statistics, traces, monitor, CLI and Python parity.
+- `--selfcheck` is the finite smoke run. It generates seeded synthetic streams (600 reference and 600 current records, three windows), checks that the same-distribution control raises no alert, that each of the 8 injected faults raises its expected alert in every window, and that an exported trace file reloads to identical records. It prints a JSON summary and exits 0 only if every check holds (1 otherwise).
+- `tests/test_llmops_typescript.py` runs the TypeScript suite from the Python discovery command, so one command covers both languages. It fails with an instruction if `npm --prefix ts install` has not been run.
+
+Other CLI modes:
+
+```sh
+node ts/dist/src/cli.js --write-fixture /tmp/spike.jsonl --scenario latency_spike --seed 17
+node ts/dist/src/cli.js --replay /tmp/spike.jsonl --reference-count 600 [--window-ms 20000]
+.venv/bin/python -m portfolio.llm_quality_ops --replay /tmp/spike.jsonl --reference-count 600
+```
+
+`--write-fixture` refuses to overwrite an existing file. `--replay` exits 0 when no alert fires, 3 when an alert fires and 2 on invalid input or arguments; the Python command uses the same codes, and the two outputs can be compared directly. Scenario names: `control_same_distribution` and the eight fault scenarios listed in `ts/src/synthetic.ts`.
+
+Environment switches for the tests: `LLMOPS_PYTHON` selects another Python interpreter for the parity tests, `LLMOPS_SKIP_PARITY=1` and `LLMOPS_SKIP_TS=1` skip those tests explicitly (they are then reported as skipped, never as passed).
+
+Scope: offline replay on synthetic or recorded traces. The TypeScript stream generator is a small seeded PRNG and does not reproduce the NumPy streams, so parity is established on shared trace files, not on shared seeds. Alert thresholds are the same uncalibrated defaults as in Python, and fault scenarios are single fixed-size shifts. Hallucination figures remain proxies. This is not live monitoring, not an OpenTelemetry exporter and not a production deployment, and it does not touch image-generation prompting.
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-8431a01dca89.md)
+- [docs/application-54a5d041.md](docs/application-54a5d041.verified-a35ec781ac82.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-230e116c05bf.md)
+
+## Current version
+
+The current version of this document is [README.verified-510bb8b53952.md](README.verified-510bb8b53952.md).
