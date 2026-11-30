@@ -367,3 +367,15 @@ The current version of this document is [README.verified-4dc2e5dda5a2.md](README
 ## Current version
 
 The current version of this document is [README.verified-386912df70d3.md](README.verified-386912df70d3.md).
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-b3f131ae43fc.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-14413d9224fa.md)
+
+## Current version
+
+The current version of this document is [README.verified-61e43bccf846.md](README.verified-61e43bccf846.md).

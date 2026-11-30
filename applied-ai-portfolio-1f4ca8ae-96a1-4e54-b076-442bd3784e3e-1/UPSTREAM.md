@@ -39,3 +39,9 @@ This directory preserves the upstream implementation and adds the changes descri
 
 Original source: https://github.com/eliShif/projects/tree/218b92791ae58d3289d298c771854b33b24d5e7a/applied-ai-portfolio-1f4ca8ae-96a1-4e54-b076-442bd3784e3e-1
 This directory preserves the upstream implementation and adds the changes described in README.md.
+
+
+# Extension source provenance
+
+Original source: https://github.com/eliShif/projects/tree/ac8d518b9eb3209874f3530386481fc45fd1cfa8/applied-ai-portfolio-1f4ca8ae-96a1-4e54-b076-442bd3784e3e-1
+This directory preserves the upstream implementation and adds the changes described in README.md.

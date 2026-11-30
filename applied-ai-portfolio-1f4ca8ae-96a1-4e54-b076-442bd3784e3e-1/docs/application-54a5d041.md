@@ -215,3 +215,41 @@ This section supersedes the statement above that the `test:lab` script lists two
 | `npm --prefix ts run smoke:watch` | `node dist/src/watchcli.js --selfcheck --seed 17` |
 
 Run both test scripts to cover the whole package: `npm --prefix ts run test:lab` and `npm --prefix ts run test:lab:extension`. No existing script value was changed; `test:lab:extension` and `smoke:watch` are new keys. No pass result is recorded here; outputs come from running the commands.
+
+## Image-prompt compiler and A/B suites: a focused run path (appended section)
+
+This section was appended later. Everything above is unchanged. The only code-side change is one new key in `ts/package.json`; no source or test file was modified and no behaviour code was added.
+
+### What was added
+
+| Script | Runs |
+|---|---|
+| `npm --prefix ts run test:lab:existing` | Only `dist/test/imageprompt.test.js` and `dist/test/abtest.test.js`, after compiling with `tsc` |
+
+The two suites already existed (they are also part of `test:lab`). The new key gives them a dedicated entry point, so the image-prompt contract and compiler (`ts/src/imageprompt.ts`) and the offline A/B analysis (`ts/src/abtest.ts`) can be exercised and reported separately from the trace-window watch suites. The existing `test:lab` and `test:lab:extension` values are unchanged.
+
+### Requirement coverage
+
+| IDs | Behaviour | Implementation | Tests |
+|---|---|---|---|
+| R01 (prompt contract and deterministic compiler only) | Strict image-spec validation, versioned templates, token budget with recorded drops, derived seeds and batch digests | `ts/src/imageprompt.ts` | `ts/test/imageprompt.test.ts` |
+| R03 (offline analysis only) | Hash assignment, sample-ratio check, paired and user-clustered bootstrap, decision rule on synthetic or recorded feedback | `ts/src/abtest.ts` | `ts/test/abtest.test.ts` |
+
+### Run
+
+```
+npm --prefix ts install
+npm --prefix ts run build
+npm --prefix ts run test:lab:existing
+npm --prefix ts run test:lab:extension
+node ts/dist/src/watchcli.js --selfcheck --seed 17
+```
+
+The last two commands are the regression check for the trace-window watch. No pass result or count is recorded in this document; outputs come from running the commands.
+
+### Limitations
+
+- The image side is a deterministic compiler. No image model is called, no pixels are read, no fidelity of generated images is measured and nothing is shown at scale.
+- The A/B analysis is offline over synthetic or recorded feedback. There is no live traffic, no live feedback loop and the decision thresholds are uncalibrated defaults.
+- Running these suites shows the existing logic behaves as its tests specify. It adds no new capability and makes no claim about R04, R06, R13 or Python parity.
+- The code was written with AI assistance; the suites are executable documentation of its behaviour, not evidence of independent mastery.
