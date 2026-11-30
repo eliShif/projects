@@ -144,3 +144,74 @@ See the README section "Image-prompt lab: prompt contract, fidelity scoring and 
 - Synthetic seeds are fixed in the self-check and tests. A different seed could, in principle, produce an unlucky assignment imbalance or interval in a test that asserts a planted effect.
 - Fields other than the six feedback fields are dropped on purpose; this component does not process free-text comments.
 - The earlier monitor, its limitations and its parity tests are unchanged and are not extended to the new data.
+
+## Trace-window watch: graded verdicts for request traces (appended section)
+
+This section was appended later. Everything above is unchanged and no existing source file, test, result or document line was modified. `ts/package.json` gained two new keys, `smoke:watch` and `test:lab:extension` (which runs the two new test files). The existing `test:lab` script is unchanged and runs only the original image-prompt lab suites.
+
+### What was added
+
+| Path | Purpose |
+|---|---|
+| `ts/src/tracewatch.ts` | Flat request-record contract (strict validation, duplicate `request_id` rejection, line-numbered JSONL parsing), configuration with validation, and `watch`: per-window latency p50/p95/p99, error / hallucination-proxy / format-violation rates with Wilson intervals, PSI and KS drift of numeric features, graded findings (`warn`, `alert`), a verdict per window and overall, and the first window that warns and the first that alerts |
+| `ts/src/watchsynthetic.ts` | Seeded synthetic request traces, six single-shift fault scenarios, demo file writer (no overwrite), finite self-check of 11 checks |
+| `ts/src/watchcli.ts` | Command line: `--selfcheck`, `--write-demo`, and replay with `--baseline` / `--current` |
+| `ts/test/tracewatch.test.ts`, `ts/test/watchcli.test.ts` | `node:test` suites with hand-computed expectations and CLI tests that spawn the compiled binary |
+
+Reused from existing code: `percentile`/`latencyStats`, `wilson`, `psi`, `ksStatistic`, `ksCritical`, `isNum` and `ValidationError` from `ts/src/stats.ts`; `parseJsonlLenient`, `readTextFile` and `writeJsonlNoOverwrite` from `ts/src/jsonl.ts`; `isPlainObject` from `ts/src/traces.ts`; `makeRng` from `ts/src/rng.ts`; `tempDir` and `removeDir` from `ts/test/helpers.ts`. The earlier `ts/src/monitor.ts` is unchanged. It works on span-derived records with a single alert level; the new module works on flat request records and adds two severities, a rule per failure mode and first-warning reporting.
+
+### Rules
+
+| Rule | Warn | Alert |
+|---|---|---|
+| Latency | window p95 above 1.25 x baseline p95 | window p95 above 1.5 x baseline p95 |
+| Rates (error, hallucination proxy, format violation) | window rate above baseline rate + 0.05 | lower Wilson 95% bound above baseline rate + 0.05 |
+| PSI per feature (`output_tokens`, `score`) | above 0.1 | above 0.25 |
+| KS per feature | distance above the asymptotic critical value at alpha 0.01 | critical value at alpha 0.0001 |
+
+All comparisons are strict. A window below `min_window` (30) records, or any window when the baseline has fewer than `min_baseline` (100) records, is `insufficient_data` and produces no findings. The overall verdict is the worst evaluated window. The hallucination proxy counts a record once if it carries `ungrounded` or `invalid_citation`. Percentiles use the linear-interpolation definition already in `stats.ts`.
+
+### Requirement coverage
+
+Requirement IDs follow the numbering of the previous appended sections.
+
+| IDs | Behaviour | Implementation | Tests |
+|---|---|---|---|
+| R04 (offline replay only) | Latency percentiles, error and hallucination-proxy rates with Wilson bounds, PSI/KS drift, warn and alert findings with named failure modes, first-warning and first-alert windows, `insufficient_data` for small samples | `ts/src/tracewatch.ts`, `ts/src/watchsynthetic.ts`, `ts/src/watchcli.ts` | `ts/test/tracewatch.test.ts`, `ts/test/watchcli.test.ts` |
+| R05 | Further strict-mode TypeScript with typed contracts, validation and `node:test`; the record validator rejects a repeated `request_id` and the tests cover it | `ts/src/tracewatch.ts`, `ts/src/watchsynthetic.ts`, `ts/src/watchcli.ts` | `ts/test/tracewatch.test.ts`, `ts/test/watchcli.test.ts` |
+| R02 (partial) | Offline link between an experiment and later monitoring: the same recorded-trace contract can be replayed against a baseline period with graded verdicts | `ts/src/tracewatch.ts` | `ts/test/tracewatch.test.ts` |
+| R06 (partial) | Defined exit codes (0 ok, 4 warn, 3 alert, 5 insufficient data, 2 invalid input, 1 failed self-check), no-overwrite demo writer, finite self-check | `ts/src/watchcli.ts`, `ts/src/watchsynthetic.ts` | `ts/test/watchcli.test.ts` |
+
+R13 (observability tools and tracing) is not claimed: the module reads a flat JSONL record, uses no observability product and implements no span model.
+
+### Behaviour that is tested to fail
+
+Each rule firing alone (latency, error rate, hallucination proxy, format violation, PSI with KS disabled, KS with PSI disabled) and not firing at the exact boundary; double-flagged records counted once; `insufficient_data` for a small window and a small baseline; empty baseline or current input; repeated `request_id` in memory and in a file with its line number; unknown keys, wrong types and non-finite numbers in records; invalid JSON with the first bad line reported; an invalid configuration (counts, window length, ratios, margin, PSI limits, KS alphas, bins, unknown feature); a zero baseline p95; the same input giving the same report in any input order without mutating it; CLI exit code 2 for missing modes, conflicting modes, bad seeds, bad `--window-ms`, unknown flags, missing or unreadable files, unknown scenarios and overwrite attempts, exit code 3 for an alerting replay and exit code 5 for insufficient data.
+
+### Run
+
+See the README section "Trace-window watch (offline)". In short: `npm --prefix ts install`, `npm --prefix ts run build`, `npm --prefix ts run test:lab:extension` (the watch suites; `test:lab` runs the earlier lab suites), and the finite check `node ts/dist/src/watchcli.js --selfcheck --seed 17`. No pass result or measurement is recorded in this document; outputs come from running the commands.
+
+### Limitations
+
+- Offline replay over recorded or synthetic files. Nothing observes a live system, there is no live traffic, no deployment and no alerting channel.
+- The hallucination figure is a proxy computed from recorded flags (`ungrounded`, `invalid_citation`). It is not a measured hallucination rate, and it cannot detect fluent but wrong claims that carry no flag. How the flags are produced is outside this component.
+- All thresholds (ratios 1.25 and 1.5, margin 0.05, PSI 0.1 and 0.25, KS alphas 0.01 and 0.0001, minimum 30 per window and 100 per baseline) are uncalibrated defaults chosen for the synthetic streams. The warn level in particular has a nonzero false-alarm rate by construction (KS at alpha 0.01), so the self-check asserts "no alert" for the control stream, not "no warning".
+- Synthetic scenarios are single fixed-size shifts from a small seeded generator. Detecting them shows that the rules work on those designed shifts and does not estimate real detection rates or delay. The self-check was designed for seed 17; other seeds were not run by this change.
+- Windows are cut by the `ts_ms` field of the records. Out-of-order arrival, clock skew and late data are not modelled beyond sorting the current records by timestamp.
+- Windows are evaluated independently; repeated looks over many windows are not corrected for, so the chance of at least one warning grows with the number of windows.
+- The drift features are limited to `output_tokens` and `score`; latency is covered by the percentile rule only. The baseline is assumed to be representative and is not tested for its own drift.
+- No Python counterpart exists for this module and no parity run was made. The Python wrapper test and the earlier monitor and parity suites are not part of this change.
+- No observability product, tracing standard or span model is used, so no familiarity with such tools is claimed.
+
+## Test script layout for the trace-window watch (appended section)
+
+This section supersedes the statement above that the `test:lab` script lists two more test files. The `test:lab` entry in `ts/package.json` is restored to its original value (only the `imageprompt`, `fidelity`, `feedback`, `abtest` and `labcli` suites). The trace-window watch suites run under a new, separate script:
+
+| Script | Runs |
+|---|---|
+| `npm --prefix ts run test:lab` | Original image-prompt lab suites only |
+| `npm --prefix ts run test:lab:extension` | Only `tracewatch.test.js` and `watchcli.test.js` |
+| `npm --prefix ts run smoke:watch` | `node dist/src/watchcli.js --selfcheck --seed 17` |
+
+Run both test scripts to cover the whole package: `npm --prefix ts run test:lab` and `npm --prefix ts run test:lab:extension`. No existing script value was changed; `test:lab:extension` and `smoke:watch` are new keys. No pass result is recorded here; outputs come from running the commands.

@@ -285,3 +285,85 @@ Scope: no image model is called and no image is read. Annotations and feedback a
 ## Current version
 
 The current version of this document is [README.verified-9eb59c3f7fd5.md](README.verified-9eb59c3f7fd5.md).
+
+## Trace-window watch (offline)
+
+The `ts/` package gains a third, independent component: graded health verdicts for windows of recorded request traces compared with a baseline period. It reuses `ts/src/stats.ts` (percentiles, Wilson interval, PSI, KS), `ts/src/jsonl.ts` and `ts/src/rng.ts`, and leaves the earlier monitor (`ts/src/monitor.ts`) unchanged. `ts/package.json` gains the new keys `smoke:watch` and `test:lab:extension`; the existing `test:lab` script is unchanged. Design notes, rules, requirement coverage and limitations: [docs/application-54a5d041.md](docs/application-54a5d041.md).
+
+What it does:
+
+- **Record contract** (`ts/src/tracewatch.ts`): one flat JSON object per line with `request_id`, `ts_ms`, `latency_ms`, `ok`, `ungrounded` and optional `invalid_citation`, `format_violation`, `output_tokens`, `score`. Unknown keys, wrong types, non-finite numbers and a repeated `request_id` are rejected with the line number.
+- **Window metrics**: latency p50/p95/p99, error rate, hallucination-proxy rate (recorded flags, not a measured hallucination rate) and format-violation rate with Wilson intervals, PSI and KS drift of `output_tokens` and `score` against the baseline.
+- **Graded findings**: each rule has a `warn` and an `alert` level and a named failure mode (for example `latency_regression`, `hallucination_proxy_surge`, `output_tokens_drift`). The report gives a verdict per window and overall (`ok`, `warn`, `alert`, `insufficient_data`) and the first window that warns and the first that alerts.
+- **CLI** (`ts/src/watchcli.ts`): `--selfcheck`, `--write-demo`, and replay with `--baseline` and `--current`.
+
+Prerequisite: Node.js 18.3 or newer with npm. No Python run is needed. From the repository root:
+
+```sh
+npm --prefix ts install
+npm --prefix ts run build
+npm --prefix ts run test:lab
+npm --prefix ts run test:lab:extension
+node ts/dist/src/watchcli.js --selfcheck --seed 17
+```
+
+- `npm --prefix ts run test:lab` is unchanged and runs only the earlier image-prompt lab suites; `npm --prefix ts run test:lab:extension` compiles with `tsc` and runs the `tracewatch` and `watchcli` suites.
+- `--selfcheck` is the finite smoke run (`npm --prefix ts run smoke:watch` is the same command). It prints a JSON summary of 11 checks on seeded synthetic data and exits 0 only if all hold (1 otherwise): the control stream raises no alert, each of six injected faults gives an alert that names its failure mode, a rerun is identical, a file round trip is lossless, a tiny window gives `insufficient_data` and a duplicate `request_id` is rejected.
+
+Replay on generated demo data:
+
+```sh
+node ts/dist/src/watchcli.js --write-demo /tmp/tracewatch-demo --scenario latency_regression --seed 17
+node ts/dist/src/watchcli.js --baseline /tmp/tracewatch-demo/baseline.jsonl --current /tmp/tracewatch-demo/current.jsonl --window-ms 20000
+```
+
+Scenarios: `control_same_distribution` (default), `latency_regression`, `hallucination_surge`, `error_surge`, `format_surge`, `output_drift`, `score_drift`. The writer refuses to overwrite existing files. Replay options: `--window-ms`, `--min-window`, `--min-baseline`. Exit codes: 0 ok, 4 warn, 3 alert, 5 insufficient data, 2 invalid input or arguments, 1 failed self-check.
+
+Scope: offline replay over recorded or synthetic files. No live system is observed, the hallucination figure is a flag-based proxy, thresholds are uncalibrated defaults, the synthetic faults are single fixed-size shifts, and there is no Python counterpart or parity run for this module.
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-2b40e0500c9b.md)
+
+## Current version
+
+The current version of this document is [README.verified-cc68979d183d.md](README.verified-cc68979d183d.md).
+
+## Running the trace-window watch tests (addendum)
+
+The `test:lab` script in `ts/package.json` keeps its original value and runs only the image-prompt lab suites. The `tracewatch` and `watchcli` suites run under the separate script `test:lab:extension`. To run everything, from the repository root:
+
+```sh
+npm --prefix ts install
+npm --prefix ts run test:lab
+npm --prefix ts run test:lab:extension
+npm --prefix ts run build
+node ts/dist/src/watchcli.js --selfcheck --seed 17
+```
+
+Where the sections above say that `test:lab` also runs `tracewatch` and `watchcli`, use `test:lab:extension` for those two suites.
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-07b01bd0813e.md)
+- [CODE_MAP.md](CODE_MAP.verified-d62b4ae1f353.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-f2d2aeb44bdb.md)
+
+## Current version
+
+The current version of this document is [README.verified-4dc2e5dda5a2.md](README.verified-4dc2e5dda5a2.md).
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-b6cffeba9b12.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-65d27f034917.md)
+
+## Current version
+
+The current version of this document is [README.verified-386912df70d3.md](README.verified-386912df70d3.md).

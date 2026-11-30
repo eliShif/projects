@@ -167,3 +167,27 @@ Change exercises:
 - Add a sequential-testing guard that refuses to give a verdict when the analysis is repeated on growing data without a correction, and document what it protects against.
 - Feed the cleaned feedback counts (rejected, duplicates, superseded) into the monitor from the earlier section as a data-quality window metric, and add a test where a burst of malformed lines raises an alert.
 - Extend `--write-demo` with a second synthetic experiment that has no planted difference, and record in `docs/application-54a5d041.md` how often the verdict is not `inconclusive` across many seeds. Document the result as synthetic.
+
+## 11. Trace-window watch: graded verdicts for request traces (`ts/`)
+
+Walkthrough. Run `npm --prefix ts install`, `npm --prefix ts run build`, then `node ts/dist/src/watchcli.js --selfcheck --seed 17` and read the per-scenario verdicts and the 11 checks. Read the sources in this order: `ts/src/tracewatch.ts` (record contract first, then `watch`) → `ts/src/watchsynthetic.ts` → `ts/src/watchcli.ts`. Write a demo with `--write-demo /tmp/tracewatch-demo --scenario error_surge`, open `baseline.jsonl` and `current.jsonl`, replay them with `--baseline ... --current ... --window-ms 20000`, and map each finding in the output to the rule in `watch` that produced it. Then read `ts/test/tracewatch.test.ts` and, for each test, compute the expected number by hand before reading the assertion.
+
+Questions:
+
+- The latency rule compares p95 with the baseline p95 and uses strict inequality. What happens at exactly 1.25 x, and why does the test pin that boundary?
+- A record with both `ungrounded` and `invalid_citation` counts once in the hallucination proxy. Which test would fail if it were counted twice, and which numbers make that visible?
+- The warn level fires on the point estimate and the alert level on the lower Wilson bound. What does each level trade off, and how does the choice depend on the window size?
+- The PSI and KS rules are tested alone by moving the other rule's limits out of reach through the configuration. What does this say about how correlated the two signals are, and why is that not a test of detection quality?
+- `insufficient_data` produces no findings, even when every record in a small window fails. When is that the right behaviour and when would it hide an outage? What would you add to the report to make a silent window visible?
+- Windows are evaluated independently. How does the false-alarm probability of the warn level grow with the number of windows, and which correction would you consider?
+- The hallucination figure is a proxy built from recorded flags. Which failures does it miss, and which signal would you need to add before calling it a hallucination rate?
+- The control check asserts "no alert", not "no warning". Why, and what would a stricter control look like?
+
+Change exercises:
+
+- Add a refusal-rate rule that alerts in both directions (a collapse is also a signal), with firing and non-firing tests in the existing style and an update of the configuration validation.
+- Add a gradual-drift scenario (a shift that grows over windows) to `ts/src/watchsynthetic.ts`, check that `first_warn_window` precedes `first_alert_window`, and record in `docs/application-54a5d041.md` how the delay compares with the fixed-size shifts. Document the result as synthetic.
+- Replace the fixed `window_ms` with a count-based window option and add tests for uneven arrival times.
+- Add a baseline sanity check (for example PSI between the first and second half of the baseline) and report it as a warning in the output.
+- Run the self-check logic over many seeds in a throwaway script, count how often the control stream warns, and compare the count with the nominal KS alpha. Record the observation as synthetic and keep the script outside the repository sources unless it gets its own test.
+- Export the findings as span-style records using `requestSpans` from `ts/src/traces.ts` and add a round-trip test; note in the documentation that this is a file layout and not an observability integration.

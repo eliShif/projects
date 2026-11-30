@@ -9,7 +9,9 @@
   },
   "scripts": {
     "test:lab": "tsc -p tsconfig.json && node --test dist/test/imageprompt.test.js dist/test/fidelity.test.js dist/test/feedback.test.js dist/test/abtest.test.js dist/test/labcli.test.js",
+    "test:lab:extension": "tsc -p tsconfig.json && node --test dist/test/tracewatch.test.js dist/test/watchcli.test.js",
     "smoke:lab": "node dist/src/labcli.js --selfcheck --seed 17",
+    "smoke:watch": "node dist/src/watchcli.js --selfcheck --seed 17",
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.json && node --test dist/test/stats.test.js dist/test/traces.test.js dist/test/monitor.test.js dist/test/cli.test.js dist/test/parity.test.js",
     "smoke": "node dist/src/cli.js --selfcheck --seed 17"

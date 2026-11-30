@@ -105,3 +105,19 @@ Details and limitations: [docs/application-54a5d041.md](docs/application-54a5d04
 | `tests/test_promptlab_typescript.py` | Runs `npm --prefix ts run test:lab` from the Python discovery command |
 
 Data flow (prompts): raw spec JSON → `validateSpec` → `compilePrompt` (template, budget, seed) → `compileBatch` digest → prompts handed to a separate image-generation step (not part of this repository). Data flow (evaluation): recorded annotations + specs → `scoreAll` → `summarizeFidelity` / `compareFidelityPaired`. Data flow (feedback): raw JSONL → `cleanFeedback` (report with counts) → `analyzeFeedback` (clusters per user, sample-ratio check, bootstrap) → verdict.
+
+## Trace-window watch (`ts/`, third component)
+
+Details, rules and limitations: [docs/application-54a5d041.md](docs/application-54a5d041.md). New files in the same package; the monitor and the image-prompt lab are unchanged. `ts/package.json` gained the new keys `smoke:watch` and `test:lab:extension` (which runs the two new test files); `test:lab` is unchanged and runs only the original image-prompt lab suites.
+
+| File | Responsibility |
+|---|---|
+| `ts/src/tracewatch.ts` | `WatchRecord` contract (`validateWatchRecord`, `validateWatchRecords`, `parseWatchJsonl`, `loadWatchJsonl`; unknown keys, non-finite numbers and duplicate `request_id` rejected), `WatchConfig` (`makeWatchConfig`, `validateWatchConfig`), and `watch`: window bucketing by `ts_ms`, latency ratio rule, rate rules with Wilson bounds, PSI/KS drift rules, per-window and overall verdicts, `first_warn_window` / `first_alert_window` |
+| `ts/src/watchsynthetic.ts` | `syntheticWatchRecords` (seeded, via `makeRng`), `WATCH_SCENARIOS` (six single-shift faults), `watchScenarioStreams`, `writeWatchDemo` (no overwrite), `runWatchSelfCheck` (the smoke run, 11 checks) |
+| `ts/src/watchcli.ts` | `--selfcheck`, `--write-demo`, replay with `--baseline` / `--current`; `EXIT_CODES` maps verdicts to 0 / 4 / 3 / 5, invalid input is 2, a failed self-check is 1 |
+| `ts/test/tracewatch.test.ts` | Hand-computed percentiles, boundary and per-rule tests, Wilson bounds after zero flags, PSI 0 for identical windows, KS 0.5 on a known pair, insufficient data, early-warning windows, determinism and non-mutation, rejection tests for records, JSONL lines and configuration |
+| `ts/test/watchcli.test.ts` | Spawns the compiled CLI: self-check, argument errors, demo writer, control and faulted replays, exit codes 3 and 5, duplicate-id and unknown-key files |
+
+Reused: `percentile`/`latencyStats`, `wilson`, `psi`, `ksStatistic`, `ksCritical`, `isNum`, `ValidationError` (`ts/src/stats.ts`); `parseJsonlLenient`, `readTextFile`, `writeJsonlNoOverwrite` (`ts/src/jsonl.ts`); `isPlainObject` (`ts/src/traces.ts`); `makeRng` (`ts/src/rng.ts`); `tempDir`, `removeDir` (`ts/test/helpers.ts`).
+
+Data flow: JSONL text → `parseWatchJsonl` (line-numbered errors) → `watch(baseline, current, config)` → baseline summary, windows (metrics, drift, findings, verdict) → overall verdict, failure modes, first warn / alert window → printed by `watchcli.ts` with the verdict mapped to an exit code.
