@@ -1,0 +1,41 @@
+{
+  "name": "chem-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "typecheck": "tsc -p tsconfig.pets.json",
+    "lint:extension": "eslint src/lib/petImages.ts tests scripts",
+    "check": "npm run typecheck && npm run lint:extension",
+    "smoke": "node scripts/smoke.mjs",
+    "predev": "npm run build:worker",
+    "dev": "next dev",
+    "prebuild": "npm run build:worker",
+    "build": "next build",
+    "build:worker": "esbuild src/lib/hebrewTts.worker.ts --bundle --format=esm --target=es2020 --outfile=public/hebrewTts.worker.js",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "3dmol": "^2.5.5",
+    "katex": "^0.16.47",
+    "mermaid": "^11.16.0",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "smiles-drawer": "^2.4.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.10",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

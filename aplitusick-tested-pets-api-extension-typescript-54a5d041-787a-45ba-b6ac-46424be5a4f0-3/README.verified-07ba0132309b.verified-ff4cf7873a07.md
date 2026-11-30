@@ -1,0 +1,68 @@
+# הכנה למבחן בכימיה אורגנית 🧪
+
+אתר לימוד בעברית (RTL) לקראת מבחן בכימיה אורגנית, בנוי ב-Next.js. כולל 12 נושאי לימוד מלאים, כל אחד עם:
+
+- סיכום עם דגש על ההבדלים בין מנגנונים/חומרים (תיבות "הבדלים מרכזיים")
+- טבלאות השוואה
+- תרשימי זרימה/מנגנון (mermaid)
+- מודלים תלת-ממדיים אינטראקטיביים של מולקולות מרכזיות (שליפה חיה מ-PubChem + 3Dmol.js)
+- שאלון מעורב (רב-ברירה, נכון/לא נכון, השלמה, סידור שלבים)
+- משחק התאמה (חיבור קווים בין מבנה/מושג לשם/הגדרה) בחלק מהנושאים
+
+בנוסף יש נושא נומנקלטורה נפרד (עם משחק התאמה נוסחה↔שם) וטאב "הפסקת התרעננות" עם תמונות כלבים/חתולים אקראיות שמתעדכנות, תצוגה מוגדלת (lightbox) והורדה.
+
+האתר רספונסיבי למחשב, טאבלט (פורטרט/לנדסקייפ) ונייד (פורטרט/לנדסקייפ).
+
+## הרצה מקומית
+
+```bash
+npm install
+npm run dev
+```
+
+פתחו [http://localhost:3000](http://localhost:3000).
+
+## מבנה תוכן
+
+- `src/content/types.ts` - טיפוס `Topic` המשותף לכל נושא.
+- `src/content/topics/*.ts` - קובץ תוכן אחד לכל נושא (סיכום, טבלאות, תרשימים, מולקולות, שאלון, משחק התאמה).
+- `src/content/moleculeCids.ts` - מיפוי שמות מולקולות ל-CID מאומת מול PubChem, לצורך המודלים התלת-ממדיים.
+- `src/components/` - קומפוננטות משותפות (Quiz, MatchingGame, Molecule3DViewer, MermaidDiagram, RefreshBreak וכו').
+- `src/app/api/pets/route.ts` - proxy צד-שרת לתמונות כלבים/חתולים (dog.ceo / thecatapi), כדי לעקוף מגבלות CORS בדפדפן.
+
+## פריסה ל-Vercel
+
+1. אתחלו מאגר Git (כבר בוצע, ראו `git log`) ודחפו ל-GitHub:
+   ```bash
+   git remote add origin <כתובת המאגר שלכם ב-GitHub>
+   git push -u origin main
+   ```
+2. היכנסו ל-[vercel.com/new](https://vercel.com/new), חברו את חשבון ה-GitHub, ובחרו את המאגר.
+3. Vercel יזהה אוטומטית שמדובר בפרויקט Next.js - אין צורך בהגדרות נוספות (`npm run build` הוא פקודת ה-build המובנית).
+4. לחיצה על Deploy - האתר יעלה תוך דקה-שתיים.
+
+לחלופין, לפריסה ישירה מהמחשב בלי GitHub, ניתן להשתמש ב-Vercel CLI:
+```bash
+npx vercel
+```
+
+## Automated tests for the image-aggregation API (extension)
+
+This section documents an additive extension; the original text above is unchanged. The `/api/pets` route handler now has offline automated tests, and a small typed runtime-validation module (`src/lib/petImages.ts`) checks the payload shape. Details: `docs/application-54a5d041.md`, `CODE_MAP.md`, `EXERCISES.md`.
+
+```bash
+npm install
+npm test            # bundles tests/*.test.ts with esbuild, runs them with node:test
+npm run typecheck   # strict tsc over the route, the validator and the tests
+npm run smoke       # finite offline run of GET /api/pets for dog, cat and funny
+```
+
+All three commands use in-process fakes of dog.ceo, TheCatAPI and meme-api.com in place of `fetch`, so they make no live service calls. No network-isolated run was recorded, and `npm install` itself needs network access. They do not exercise the real services, the UI, the Hebrew TTS model or a deployment, and they say nothing about production behaviour or performance. The Node.js version needed was not verified by the recorded runs; Node.js 20 or newer is an unverified assumption.
+
+### Static checks for the extension
+
+```bash
+npm run check   # strict tsc (typecheck) followed by eslint scoped to the extension files
+```
+
+`npm run lint:extension` lints only `src/lib/petImages.ts`, `tests/` and `scripts/`. The repository-wide `npm run lint` is unchanged and still reports errors and warnings in the original, untouched UI sources (for example the `react-hooks/exhaustive-deps` warning in `src/lib/useHebrewReadAloud.ts`); those findings predate this extension and are not addressed by it.

@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafafa;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-rubik);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-rubik), Arial, Helvetica, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+/* נוסחה כימית בודדת (KaTeX+mhchem, ראו ChemicalFormula.tsx) - חייבת להישאר יחידה אחת:
+   אסור ש-"H2SO4" למשל יתפצל בין סוף שורה לתחילת הבאה. בתוך פסקה עברית ה-RTL הכללי נשמר,
+   רק הנוסחה עצמה מבודדת ל-LTR. */
+.chemical-formula {
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+  vertical-align: baseline;
+}
+
+/* תגובה כימית ארוכה (כמה מגיבים/חץ/תוצרים) - אותה בדידות RTL/LTR, אבל אם אין מספיק רוחב
+   עדיף גלילה אופקית קטנה בתוך התגובה עצמה על פני שבירה באמצע מולקולה או חץ. */
+.chemical-reaction {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}

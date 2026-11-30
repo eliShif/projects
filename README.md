@@ -7,6 +7,7 @@ Runnable projects, documented experiments and reproducible evaluation. Each proj
 <!-- job-pilot-project-index:start -->
 | Project | Purpose |
 |---|---|
+| [APLITUSICK — tested pets-API extension (TypeScript)](aplitusick-tested-pets-api-extension-typescript-54a5d041-787a-45ba-b6ac-46424be5a4f0-3/) | אתר לימוד בעברית (RTL) לקראת מבחן בכימיה אורגנית, בנוי ב-Next.js. כולל 12 נושאי לימוד מלאים, כל אחד עם: |
 | [applied-ai-portfolio: TypeScript LLM-ops monitor with Python parity](applied-ai-portfolio-1f4ca8ae-96a1-4e54-b076-442bd3784e3e-1/) | Compact models and AI services require measured tradeoffs between task accuracy, latency, storage, memory and reliable execution. |
 | [sigvision: classical signal processing and vision with a Python reference and a C++17 core](sigvision-classical-signal-processing-and-vision-with-a-python-re-afbe8847-c602-47d5-87db-3d814b4c5e1d-1/) | Classical signal-processing and vision kernels (FFT, adaptive-threshold detection, filtering, convolution, corner detection) are often prototyped in Python and then re-implemented in C++. |
 | [applied-ai-portfolio](applied-ai-portfolio-3d51afe6-aaa9-4775-be90-9ab88dfe6669-3/) | Numeric service-policy questions require current evidence, correct arithmetic and a defensible decision to abstain. Retrieval alone does not ensure a correct answer, and valid calculations can still follow an incorrectly interpreted question. |

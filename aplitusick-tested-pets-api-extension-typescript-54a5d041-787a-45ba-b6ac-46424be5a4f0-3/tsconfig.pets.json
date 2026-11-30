@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "plugins": [],
+    "types": ["node"]
+  },
+  "include": [
+    "src/app/api/pets/route.ts",
+    "src/lib/petImages.ts",
+    "tests/**/*.ts"
+  ]
+}
