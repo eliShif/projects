@@ -91,3 +91,56 @@ See the README section "TypeScript LLM-ops monitor with Python parity (offline)"
 - The trace format is span-style, not an OpenTelemetry exporter, and no observability product is used.
 - The parity tests require the Python environment of this repository. When it is missing they fail, unless `LLMOPS_SKIP_PARITY=1` is set, in which case they are reported as skipped.
 - The nested run (`tests/test_llmops_typescript.py` starting `npm test`, which starts Python replays) lengthens the discovery command. No timing or pass result is recorded in this documentation; results come from running the commands.
+
+## Image-prompt lab: prompt contract, fidelity scoring and feedback A/B (appended section)
+
+This section was appended later. Everything above is unchanged, and no existing source, test, result or document line was modified. `ts/package.json` gained two scripts (`test:lab`, `smoke:lab`); the existing `build`, `test` and `smoke` scripts are untouched.
+
+### What was added
+
+| Path | Purpose |
+|---|---|
+| `ts/src/rng.ts`, `ts/src/jsonl.ts` | Seeded random source; strict and lenient JSONL parsing; no-overwrite JSONL writer |
+| `ts/src/imageprompt.ts` | Strict image-spec contract, three prompt templates, token budget with recorded drops, derived generation seed, batch compile with digest |
+| `ts/src/fidelity.ts` | Annotation contract, six fidelity checks, per-variant summary with Wilson intervals, paired comparison of two variants |
+| `ts/src/feedback.ts` | Feedback JSONL cleaning with counted reasons and a reject-ratio guard |
+| `ts/src/abtest.ts` | Hash assignment, sample-ratio check, paired and user-clustered bootstrap, decision rule, feedback analysis |
+| `ts/src/labsynthetic.ts` | Synthetic specs, annotations and feedback with injected defects; demo file writer; 10-check self-check |
+| `ts/src/labcli.ts` | Command line: `--selfcheck`, `--write-demo`, `--compile`, `--clean`, `--ab`, `--fidelity` |
+| `ts/test/imageprompt.test.ts`, `fidelity.test.ts`, `feedback.test.ts`, `abtest.test.ts`, `labcli.test.ts` | `node:test` suites for the modules above and the compiled CLI |
+| `tests/test_promptlab_typescript.py` | Runs `npm --prefix ts run test:lab` from the Python discovery command |
+
+Reused from existing code: `ValidationError`, `isNum` and `wilson` from `ts/src/stats.ts`, the test helpers `tempDir` and `removeDir` from `ts/test/helpers.ts`, and the conventions of `ts/src/cli.ts` (strict `parseArgs`, exit codes, no-overwrite writers).
+
+### Requirement coverage
+
+Requirement IDs follow the numbering used in the previous appended section.
+
+| IDs | Behaviour | Implementation | Tests |
+|---|---|---|---|
+| R01 (image-generation part, partial) | Structured prompt contract for image models: strict spec validation, versioned templates, token budget with an explicit drop order, refusal when mandatory parts do not fit, deterministic seeds and batch digests; fidelity of generated images measured against the spec from recorded annotations and compared across prompt versions | `ts/src/imageprompt.ts`, `ts/src/fidelity.ts` | `ts/test/imageprompt.test.ts`, `ts/test/fidelity.test.ts` |
+| R02 (partial) | Offline experiment-to-decision chain: compile prompt versions, score recorded outputs, clean feedback, analyse the experiment, and block the verdict when assignment or sample size is not trustworthy. The monitor from the earlier section covers the replay side; nothing here observes a production system | `ts/src/labsynthetic.ts` (`runLabSelfCheck`), `ts/src/abtest.ts` | `ts/test/labcli.test.ts`, `ts/test/abtest.test.ts` |
+| R03 (partial) | Feedback to measured decision: stable assignment, sample-ratio check, user-clustered bootstrap interval for the rate difference, verdict rule with a minimum effect and a minimum sample, paired bootstrap for prompt versions on shared specs | `ts/src/abtest.ts`, `ts/src/feedback.ts`, `ts/src/fidelity.ts` (`compareFidelityPaired`) | `ts/test/abtest.test.ts`, `ts/test/fidelity.test.ts`, `ts/test/labcli.test.ts` |
+| R05 | Further strict TypeScript (strict compiler settings, typed contracts, `node:test`) in the same package as the monitor | all `ts/src/*.ts` files listed above | all `ts/test/*.test.ts` files listed above |
+| R06 (partial) | Finite self-check and CLI with defined exit codes, no-overwrite writers, deterministic digests, one discovery command covering both languages | `ts/src/labcli.ts`, `ts/src/jsonl.ts`, `ts/package.json` | `ts/test/labcli.test.ts`, `tests/test_promptlab_typescript.py` |
+| R07 (partial) | Data cleaning for evaluation: line-level validation with reasons, duplicate and conflicting event ids, cross-variant users, superseded events, dropped free-text fields, refusal of mostly broken files, cleaning counts checked against known injected defects | `ts/src/feedback.ts`, `ts/src/labsynthetic.ts` (`syntheticFeedback`) | `ts/test/feedback.test.ts`, `ts/test/labcli.test.ts` |
+
+### Behaviour that is tested to fail
+
+Non-object, unknown-key, bad-id, out-of-range count, duplicate or malformed colour, unknown style, quote, semicolon, line-break, over-long and conflicting (forbidden versus required) spec fields; invalid token budgets and seeds, unknown template versions, mandatory parts above the budget, empty batches and duplicate spec ids; malformed annotations (unknown keys, inconsistent presence and count, bad types and lengths), annotations for unknown specs or repeated for the same spec and variant; paired comparison with a missing variant, identical variant names, too few shared specs or an invalid minimum; every feedback rejection reason with its line number, conflicting repeated event ids, mostly broken files, empty input and invalid options; invalid bootstrap input and options, invalid clusters, assignment imbalance, small samples, missing arms and invalid analysis options; CLI exit code 2 for missing modes, conflicting modes, bad seeds, unknown flags, unreadable or invalid files, overwrite attempts and missing required options, and exit code 3 for untrustworthy analyses.
+
+### Run
+
+See the README section "Image-prompt lab: prompt contract, fidelity scoring and feedback A/B (offline)". In short: `npm --prefix ts install`, `npm --prefix ts run build`, `npm --prefix ts run test:lab`, and the finite check `node ts/dist/src/labcli.js --selfcheck --seed 17`. No pass result or measurement is recorded in this document; outputs come from running the commands.
+
+### Limitations
+
+- No image model is called and no pixels are read. Fidelity is computed from structured annotations that a human annotator or a separate vision model would have to supply. The quality of those annotations is outside this component. Real image-model prompting experience is therefore not demonstrated by this code.
+- The per-version error rates in `ts/src/labsynthetic.ts` are assumed values that plant a known difference. A recovered difference shows that the pipeline works; it is not evidence that one template is better for any real model. The self-check includes an identical-outcomes control that must give no verdict.
+- Prompt templates, ranks and the default budget of 75 estimated tokens are design choices. The token estimate is not the tokenizer of any model.
+- Feedback and annotations are recorded or synthetic files. There is no live traffic, no routing of users, no deployment and no live feedback loop. Assignment is a hash function whose balance is checked after the fact.
+- The sample-ratio check assumes a 50/50 split of two variants. Decision thresholds (95% interval, minimum 30 users or specs, minimum effect 0 by default) are uncalibrated defaults. Repeated looks at growing data are not corrected for.
+- The bootstrap assumes users (feedback) or specs (fidelity) are independent units. Cleaning removes users seen under both variants, which can bias the sample if such users differ from the rest.
+- Synthetic seeds are fixed in the self-check and tests. A different seed could, in principle, produce an unlucky assignment imbalance or interval in a test that asserts a planted effect.
+- Fields other than the six feedback fields are dropped on purpose; this component does not process free-text comments.
+- The earlier monitor, its limitations and its parity tests are unchanged and are not extended to the new data.

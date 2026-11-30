@@ -231,3 +231,57 @@ Scope: offline replay on synthetic or recorded traces. The TypeScript stream gen
 ## Current version
 
 The current version of this document is [README.verified-510bb8b53952.md](README.verified-510bb8b53952.md).
+
+## Image-prompt lab: prompt contract, fidelity scoring and feedback A/B (offline)
+
+The `ts/` package gains a second, independent component for image-generation prompts and for turning feedback into a measured decision. It reuses `ts/src/stats.ts` (`wilson`, `isNum`, `ValidationError`) and follows the conventions of the monitor (strict validation, no-overwrite writers, finite CLI with defined exit codes). No existing source, test, result or documentation line is modified; `ts/package.json` only gains two new scripts (`test:lab`, `smoke:lab`). Design notes, requirement coverage and limitations: [docs/application-54a5d041.md](docs/application-54a5d041.md).
+
+What it does:
+
+- **Prompt contract and compiler** (`ts/src/imageprompt.ts`): a strict `ImageSpec` (subject, exact count, required colours, style, optional literal text, forbidden elements, aspect ratio) is compiled by three versioned templates (`v1_plain`, `v2_structured`, `v3_constraint_first`) with a token budget, an explicit recorded drop order, a refusal when mandatory parts do not fit, and a deterministic per-spec generation seed.
+- **Fidelity scoring** (`ts/src/fidelity.ts`): recorded annotations of generated images (detected count, colours, style, literal text, visible elements) are checked against the spec and aggregated per prompt version (Wilson interval, per-check rates, failure counts). Two versions are compared on shared specs with a paired bootstrap.
+- **Feedback cleaning** (`ts/src/feedback.ts`): JSONL feedback is validated line by line; duplicates, conflicting repeats, cross-variant users and superseded events are handled and counted; a mostly broken file is refused.
+- **A/B analysis** (`ts/src/abtest.ts`): stable hash assignment, a sample-ratio check, a user-clustered bootstrap for the rate difference and a verdict (`ship_treatment`, `keep_control`, `inconclusive`, `insufficient_data`, `invalid_assignment`).
+- **CLI** (`ts/src/labcli.ts`): `--selfcheck`, `--write-demo`, `--compile`, `--clean`, `--ab`, `--fidelity`.
+
+Prerequisite: Node.js 18.3 or newer with npm. This component needs no Python run. From the repository root:
+
+```sh
+npm --prefix ts install
+npm --prefix ts run build
+npm --prefix ts run test:lab
+node ts/dist/src/labcli.js --selfcheck --seed 17
+.venv/bin/python -m unittest tests.test_promptlab_typescript -v
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+- `npm --prefix ts run test:lab` compiles with `tsc` and runs the `node:test` suites `imageprompt`, `fidelity`, `feedback`, `abtest` and `labcli`.
+- `--selfcheck` is the finite smoke run. It prints a JSON summary of 10 checks on seeded synthetic data and exits 0 only if all hold (1 otherwise). The checks cover prompt determinism and budget, explicit drops, an identical-outcomes control, recovery of a planted fidelity difference, exact agreement between the cleaning report and the injected defects, recovery of a planted feedback difference, and the guards (assignment mismatch, small sample, mostly broken file, no-overwrite).
+- `tests/test_promptlab_typescript.py` runs the same suite from the Python discovery command. `PROMPTLAB_SKIP_TS=1` skips it explicitly (reported as skipped, never as passed).
+
+Using the file modes on generated demo data:
+
+```sh
+node ts/dist/src/labcli.js --write-demo /tmp/promptlab-demo --seed 17
+node ts/dist/src/labcli.js --compile /tmp/promptlab-demo/specs.jsonl --version v2_structured --out /tmp/promptlab-demo/prompts.jsonl
+node ts/dist/src/labcli.js --clean /tmp/promptlab-demo/feedback.jsonl --variants v1_plain,v2_structured
+node ts/dist/src/labcli.js --ab /tmp/promptlab-demo/feedback.jsonl --control v1_plain --treatment v2_structured
+node ts/dist/src/labcli.js --fidelity /tmp/promptlab-demo/specs.jsonl --annotations /tmp/promptlab-demo/annotations.jsonl --control v1_plain --treatment v2_structured
+```
+
+Writers refuse to overwrite existing files. Exit codes: 0 success (any of `ship_treatment`, `keep_control`, `inconclusive`), 3 the analysis ran but is not trustworthy (`insufficient_data` or `invalid_assignment`), 2 invalid input or arguments, 1 failed self-check.
+
+Scope: no image model is called and no image is read. Annotations and feedback are recorded or synthetic files. The per-version error rates used by the synthetic generator are assumed values that plant a known difference for the pipeline to recover, so the self-check validates the evaluation machinery and says nothing about which template produces better images with a real model. There is no live traffic, no deployment and no calibrated threshold.
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-1f9cd7502f76.md)
+- [docs/application-54a5d041.md](docs/application-54a5d041.verified-9ea1f9895f95.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-73a223de77d1.md)
+
+## Current version
+
+The current version of this document is [README.verified-9eb59c3f7fd5.md](README.verified-9eb59c3f7fd5.md).

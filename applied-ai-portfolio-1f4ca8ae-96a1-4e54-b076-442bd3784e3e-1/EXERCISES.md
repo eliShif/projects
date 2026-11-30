@@ -143,3 +143,27 @@ Change exercises:
 - Make `parseTracesJsonl` stream a large file line by line instead of reading it whole, keeping the line-numbered errors, and add a test with a malformed line late in a large file.
 - Replace the hand-written `nextUp` with a different approach and keep the constant-reference tests unchanged.
 - Add a gradual-drift scenario (a shift that grows over windows) to `ts/src/synthetic.ts` and record in `docs/application-54a5d041.md` how detection delay differs from the fixed-size shifts. Document the result as synthetic.
+
+## 10. Image-prompt lab: contract, fidelity and feedback A/B (`ts/`)
+
+Walkthrough. Run `npm --prefix ts install`, `npm --prefix ts run build`, then `node ts/dist/src/labcli.js --selfcheck --seed 17` and read each check's `detail`. Read the sources in this order: `ts/src/imageprompt.ts` → `ts/src/fidelity.ts` → `ts/src/feedback.ts` → `ts/src/abtest.ts` → `ts/src/labsynthetic.ts` → `ts/src/labcli.ts`. Generate demo files with `--write-demo /tmp/promptlab-demo`, compile them with `--compile ... --version v2_structured`, inspect one line of `prompts.jsonl`, then run `--clean`, `--ab` and `--fidelity` on the same directory and compare the counts in the cleaning report with the injected defects in `syntheticFeedback`. Finally read the five `ts/test/*.test.ts` files of the lab and note which failure each test provokes.
+
+Questions:
+
+- Why does `validateSpec` reject unknown keys, quotes and semicolons instead of escaping them? Which template would break first if they were allowed?
+- `compilePrompt` removes the part with the highest rank first and refuses when only rank-0 parts remain. Why is a recorded `dropped` list better than silent truncation, and what does a downstream consumer have to check?
+- The token count is an estimate, not a tokenizer of any model. Which decisions in the compiler depend on it, and what would change if a real tokenizer were plugged in?
+- Fidelity checks are binary and the pass metric requires every applicable check. What does that hide compared with the mean score, and when would you switch the metric?
+- Why is the paired bootstrap used for fidelity but a user-clustered bootstrap for feedback? What goes wrong if events of the same user are resampled independently?
+- The sample-ratio check uses a fixed chi-square critical value for 50/50 assignment. What assignment designs does it not cover, and why does a mismatch block the verdict instead of only warning?
+- The cleaning step removes users seen under both variants. Which bias could this introduce, and how would you measure how many users it removes?
+- The self-check recovers a planted difference. Why does that validate the pipeline but not the templates, and which check in the self-check is the control that shows the pipeline does not invent a difference?
+
+Change exercises:
+
+- Add a fourth template (for example a tag-list style) to `buildParts`, give it a rank table, and add exact-output and budget tests next to the existing ones.
+- Add an `exclude` check to the fidelity module for required absence of text, with firing and non-firing tests and an update of `CHECKS`.
+- Replace the percentile bootstrap in `ts/src/abtest.ts` by a bias-corrected interval, keep the existing tests unchanged, and add a test on a skewed sample.
+- Add a sequential-testing guard that refuses to give a verdict when the analysis is repeated on growing data without a correction, and document what it protects against.
+- Feed the cleaned feedback counts (rejected, duplicates, superseded) into the monitor from the earlier section as a data-quality window metric, and add a test where a burst of malformed lines raises an alert.
+- Extend `--write-demo` with a second synthetic experiment that has no planted difference, and record in `docs/application-54a5d041.md` how often the verdict is not `inconclusive` across many seeds. Document the result as synthetic.

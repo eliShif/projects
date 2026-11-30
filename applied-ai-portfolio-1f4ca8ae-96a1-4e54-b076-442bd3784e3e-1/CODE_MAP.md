@@ -86,3 +86,22 @@ Details and limitations: [docs/application-54a5d041.md](docs/application-54a5d04
 | `tests/test_llmops_typescript.py` | Runs `npm --prefix ts test` from the Python discovery command | none |
 
 Data flow: `syntheticRecords` (or a trace file read by `loadTracesJsonl` → `recordsFromSpans`) → `monitor` → windows and alerts → `replayRecords` output. Parity tests write a trace file with `exportTracesJsonl`, replay it with `replayTraceFile` and with `python -m portfolio.llm_quality_ops --replay`, and compare status, window count, alert kinds and each alert. Build output goes to `ts/dist/` and dependencies to `ts/node_modules/`, both already ignored by `.gitignore`.
+
+## Image-prompt lab (`ts/`, second component)
+
+Details and limitations: [docs/application-54a5d041.md](docs/application-54a5d041.md). New files in the same package; the monitor modules above are unchanged. `ts/package.json` only gained the scripts `test:lab` and `smoke:lab`.
+
+| File | Responsibility |
+|---|---|
+| `ts/src/rng.ts` | Seeded, salted `mulberry32` source (`makeRng`, `seedToUint32`) shared by generators, bootstrap and seed derivation |
+| `ts/src/jsonl.ts` | `parseJsonlStrict` (first bad line aborts, with its number), `parseJsonlLenient` (per-line errors), `readTextFile`, no-overwrite `writeJsonlNoOverwrite` |
+| `ts/src/imageprompt.ts` | `ImageSpec` contract (`validateSpec`, unknown keys and unsafe characters rejected), `estimateTokens`, `compilePrompt` (three templates, rank-based drop order, mandatory-part refusal, derived seed, SHA-256 digest), `compileBatch` |
+| `ts/src/fidelity.ts` | `validateAnnotation`, `scoreAnnotation` (six checks, `null` when not requested), `scoreAll` (joins by spec id), `summarizeFidelity` (uses `wilson`), `compareFidelityPaired` |
+| `ts/src/feedback.ts` | `cleanFeedback` / `cleanFeedbackFile`: per-line validation with reasons, duplicate and conflicting event ids, cross-variant users, superseded events, reject-ratio guard, `writeCleanedFeedback` |
+| `ts/src/abtest.ts` | `assignVariant`, `sampleRatioMismatch`, `pairedBootstrapCi`, `clusterRateDifferenceCi`, `decide`, `analyzeFeedback` |
+| `ts/src/labsynthetic.ts` | Synthetic specs, annotations (assumed error profiles) and feedback with injected defects and a returned truth; `writeDemoFiles`; `runLabSelfCheck` (the smoke run, 10 checks) |
+| `ts/src/labcli.ts` | `--selfcheck`, `--write-demo`, `--compile`, `--clean`, `--ab`, `--fidelity`; exit codes 0 / 3 / 2 / 1 |
+| `ts/test/imageprompt.test.ts`, `fidelity.test.ts`, `feedback.test.ts`, `abtest.test.ts`, `labcli.test.ts` | `node:test` suites; `labcli.test.ts` spawns the compiled CLI on generated demo files |
+| `tests/test_promptlab_typescript.py` | Runs `npm --prefix ts run test:lab` from the Python discovery command |
+
+Data flow (prompts): raw spec JSON → `validateSpec` → `compilePrompt` (template, budget, seed) → `compileBatch` digest → prompts handed to a separate image-generation step (not part of this repository). Data flow (evaluation): recorded annotations + specs → `scoreAll` → `summarizeFidelity` / `compareFidelityPaired`. Data flow (feedback): raw JSONL → `cleanFeedback` (report with counts) → `analyzeFeedback` (clusters per user, sample-ratio check, bootstrap) → verdict.
