@@ -183,3 +183,107 @@ The current workflow has no response actions. Any future simulated response
 exercise needs an enforced approval state transition bound to the exact action
 and evidence digest, plus tests rejecting missing, stale and mismatched approvals.
 A boolean review label is insufficient to authorize an action.
+
+## Threat model and taxonomy walkthrough
+
+Walkthrough:
+
+1. Read [docs/application-d3322158.md](docs/application-d3322158.md), then run
+   `.venv/bin/python -m portfolio.threat_model check`. It prints a JSON report
+   (`register_problems`, `probes` as a name-to-boolean map of probe outcomes, `threats`
+   and `scope`) followed by `ok` or `failed`; to see the observed details,
+   call `run_probes()` from a Python session and inspect each returned entry.
+2. Pick threat T4 in `THREATS`. Follow its mitigation M4 to `recommended_operation`
+   and `policy_values`, then to the three tests it cites. Write down which of the
+   four `unsupported_negative` observations each test also covers.
+3. Run `.venv/bin/python -m unittest tests_security.test_threat_model -v`. For
+   each `ProbeTests` case that patches a control, predict which probe observation
+   changes before running it.
+4. Compare the `prevent`, `fail_closed` and `detect` kinds. Explain why M8 and M9
+   are `detect` and what neither can establish (signed provenance, authentic
+   inference).
+
+Questions: Why does a probe need a positive control (the valid plan in
+`plan_escape`) as well as rejected inputs? Why is a crashing probe a failure
+rather than a skip? Which residual risks in the register depend on caller
+assertions? Why is abstention in this project not a refusal policy, and what
+evidence would a refusal-policy proposal need that is absent here?
+
+Change exercises (use a disposable branch and keep existing tests unchanged):
+
+- Add threat T7 for an alert whose `anchor_id` refers to an event of another
+  actor. Write the probe first, show that it fails when `prepare_observation`
+  filtering is disabled, then register it with a failure mode, mitigation and
+  residual risk.
+- Add a failure mode for a policy record whose values are out of bounds
+  (`Unsafe policy bounds`). Decide whether it is `fail_closed` or a new kind and
+  justify the choice in the register.
+- Extend `validate_register` to reject a threat whose only test is also its only
+  probe's assertion source. State the false-positive risk before implementing.
+- Draft a one-page comparison of this workflow-scoped taxonomy with a taxonomy of
+  mitigations for a different system, listing which entries do not transfer.
+
+## Policy memo and abstention-policy walkthrough
+
+Walkthrough:
+
+1. Read [docs/POLICY_MEMO.md](docs/POLICY_MEMO.md), then run
+   `.venv/bin/python -m portfolio.policy_memo profile` and match each printed count to
+   the memo table.
+2. Trace `_ignore_preconditions` in [policy_memo.py](portfolio/policy_memo.py) against
+   `prepare_observation` and `recommended_operation` in
+   [security_triage.py](portfolio/security_triage.py). Predict which cases change
+   decision and why only the `incomplete` family does.
+3. Run `.venv/bin/python -m unittest tests_security.test_policy_memo -v`. For each
+   `MemoConsistencyTests` case, predict the problem string before reading it.
+4. Change one number in a copy of the memo and run `check --memo <copy>`. Explain
+   what the checker verifies and what it cannot verify about the analysis itself.
+
+Questions: Why are unsupported answers and over-abstentions counted separately
+instead of reported as accuracy? What would a labelled prompt set, a harm model and
+reviewer agreement add that this synthetic comparison lacks? Which memo claims
+depend on a caller-asserted flag? Why does the memo call the comparison an analogy?
+
+Change exercises (disposable branch; keep existing tests unchanged):
+
+- Add a fourth policy that abstains only when the collection is incomplete and
+  ignores the other preconditions. Predict its row, add it to `POLICIES` and the memo
+  table, and show that the checker fails until both agree.
+- Add a case family whose evidence is complete but conflicting. Decide whether the
+  correct label is abstention, and record which control must change.
+- Write a short qualitative comparison of two additional failure cases, citing a
+  test for each, and extend `check_memo` so an uncited case row is rejected.
+
+## Request decision policy and graded taxonomy walkthrough
+
+Walkthrough:
+
+1. Read [docs/policy/REFUSAL_POLICY_PROPOSAL.md](docs/policy/REFUSAL_POLICY_PROPOSAL.md),
+   then trace `decide` in [request_policy.py](portfolio/request_policy.py) rule by rule.
+   For each of the eight request variants of one held-out case, predict the rule that
+   fires before running `.venv/bin/python -m portfolio.request_policy profile`.
+2. Run `.venv/bin/python -m unittest tests_security.test_request_policy -v`. For the
+   test that forces every request through the executor, explain why a non-allowed request
+   must still yield no citations.
+3. Compare `schema_only` and `request_policy` in the proposal's table. Identify which
+   rows of the table separate them and which control each row exercises.
+4. Open [docs/policy/mitigation_taxonomy.json](docs/policy/mitigation_taxonomy.json) and
+   run `.venv/bin/python -m portfolio.mitigation_taxonomy check`. Change one grade to
+   `measured` in a copy and read the reported problem.
+
+Questions: Why does P4 refuse a caller-supplied disposition even when it matches the
+executor's result? Why is a wrong procedure an abstention and not a refusal? What would
+change in the policy if the completeness flag were verified rather than asserted? Why
+does the checker reject a number on a control graded `tested_in_software`? What evidence
+would a policy for natural-language prompts need that this project lacks?
+
+Change exercises (disposable branch; keep existing tests unchanged):
+
+- Add a rule that refuses a request naming an alert that is not in the corpus, place it
+  in evaluation order, and update the proposal table until `check` passes.
+- Add a request variant with a lowercase operation name. Predict the rule, add its
+  expected decision and extend the comparison table.
+- Add a fifth policy that allows whenever the anchor kind matches the operation but
+  ignores the completeness flag. Predict its row before computing it.
+- Give M5 the `measured` grade by designing an experiment, saving its result file and
+  quoting an excerpt; list what the experiment would still not show.

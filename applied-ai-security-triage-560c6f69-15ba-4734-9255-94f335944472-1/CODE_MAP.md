@@ -56,3 +56,111 @@ matches the recorded metrics. Format-1 checkpoint artifacts remain auditable.
 The inherited vision, language-model efficiency, telemetry and Qwen experiments
 remain in their original modules and result directories. Their methodology and
 negative results are retained in `docs/` and linked from the root README.
+
+## Additions in this extension
+
+The four extensions below (threat model, policy memo, request policy, evidence-graded
+taxonomy) add modules and tests only; no existing module, test or result was modified.
+Test counts in the identity rows above (including the word "latest" in them) refer to the
+earlier 124-test worker run they name, not to the current state. The combined command
+`scripts/test_model_identity.py` discovers all four added test families. The baseline output
+supplied for that saved command in the four-extension state reports 216 tests and `OK`
+(timings vary between runs and hosts and are not quoted). That 216-test figure is the recorded output of the command itself, not a separate
+earlier review run, and it was not re-run while editing these documents. See "Test-count wording" below
+for what the current worker manifest records.
+
+## Threat model and taxonomy extension
+
+| Component | Implementation | Behavior and verification |
+|---|---|---|
+| Register data | `FAILURE_MODES`, `MITIGATIONS`, `THREATS`, `SCOPE_LIMITS` in [threat_model.py](portfolio/threat_model.py) | Closed taxonomy (F1-F8, M1-M9 with prevent/fail_closed/detect kinds) and threats T1-T6 citing existing symbols and tests. |
+| Consistency check | `validate_register` | Verifies that every cited implementation symbol, test method and result file exists, codes resolve, nothing is unused and residual-risk text is present. [RegisterTests](tests_security/test_threat_model.py) include broken-reference and empty-root failures. |
+| Executable probes | `probe_*` functions and `run_probes` | Run `prepare_observation`, `investigate` and the planners from [security_triage.py](portfolio/security_triage.py) on crafted inputs derived from [security_data.py](portfolio/security_data.py). A crashing probe counts as failed. [ProbeTests](tests_security/test_threat_model.py) check that all five probes pass on the current code and mutation-test three of them: `plan_escape` (plan validator disabled, JSON parsing made lenient), `scope_leakage` (unscoped retrieval) and `unsupported_negative` (abstention removed). `hostile_note` and `evidence_aliasing` have no control-removal test, and T6 (M8, M9) has no probe. |
+| Command line | `main` (`check`, `render`) | `check` exits 1 on any register problem or failed probe. Covered by `CommandAndNoteTests`. |
+| Research note | [docs/application-d3322158.md](docs/application-d3322158.md) | Written narrative; a test requires every register identifier, scope limit and abstention reason to appear in it. |
+
+The probes only call existing read-only functions. No existing module, test or
+result was modified. The extension is bounded to prompt-injection and
+evidence-boundary failures of this workflow.
+
+## Policy memo and abstention-policy comparison
+
+| Component | Implementation | Behavior and verification |
+|---|---|---|
+| Memo | [POLICY_MEMO.md](docs/POLICY_MEMO.md) | Scope, threat and control tables, abstention analogy, qualitative case comparison, recommendations, literature pointer and limits. |
+| Policy comparison | `abstention_profile`, `score` and the three policy functions in [policy_memo.py](portfolio/policy_memo.py) | Runs `prepare_observation`, `investigate` and `RulePlanner` from [security_triage.py](portfolio/security_triage.py) over the held-out split from [security_data.py](portfolio/security_data.py). Counts correct, unsupported-answer, over-abstention and wrong decisions. [ProfileTests](tests_security/test_policy_memo.py) include a patched-control failure case. |
+| Memo checker | `check_memo` in [policy_memo.py](portfolio/policy_memo.py) | Verifies required sections, cited paths and symbols (fenced blocks ignored), threat and control tables against `THREATS` and `MITIGATIONS` in [threat_model.py](portfolio/threat_model.py), scope-limit statements and the numeric profile rows. [MemoConsistencyTests](tests_security/test_policy_memo.py) mutate the memo to confirm each defect is reported. |
+| Command line | `main` (`check`, `profile`) | `check` exits 1 for a missing or inconsistent memo or register; covered by `CommandTests`. |
+
+The module imports the existing register and triage code and changes none of it.
+The comparison is an analogy for refusal trade-offs on synthetic cases, not a
+refusal policy and not a language-model measurement.
+
+## Extension verification map
+
+This section restates the extension rows above as one table with a header, mapping
+each requirement to its implementation and tests. Requirement identifiers in this table
+follow the first extension brief (see "Requirement identifiers" below).
+
+| Requirement | Implementation | Tests |
+|---|---|---|
+| R07 threat modelling, scoped to prompt injection against this workflow | `THREATS`, `FAILURE_MODES`, `run_probes` in [threat_model.py](portfolio/threat_model.py) | `RegisterTests`, `ProbeTests` in [test_threat_model.py](tests_security/test_threat_model.py) |
+| R08 mitigation taxonomy (prevent, fail_closed, detect) | `MITIGATIONS`, `validate_register` in [threat_model.py](portfolio/threat_model.py) | `RegisterTests`, including broken-reference and empty-root failures |
+| R09 abstention policy as an analogy, not a refusal policy | `abstention_profile`, `score` in [policy_memo.py](portfolio/policy_memo.py) | `ProfileTests` in [test_policy_memo.py](tests_security/test_policy_memo.py) |
+| R02, R03a, R11 written, evidence-cited memo | [POLICY_MEMO.md](docs/POLICY_MEMO.md), `check_memo` in [policy_memo.py](portfolio/policy_memo.py) | `MemoConsistencyTests` |
+| R10 literature pointer, motivation only | "Literature pointers" section of [POLICY_MEMO.md](docs/POLICY_MEMO.md) | `MemoConsistencyTests` (path checks) |
+| Command lines | `main` in both modules | `CommandAndNoteTests`, `CommandTests` |
+
+Test-count wording. The 124-test statements in the identity rows above describe that
+earlier run and are not the current result. The combined command's result for the
+four-extension state is the supplied baseline output (216 tests, `OK`; timing not quoted)
+mentioned above. Figures of 164 tests and its timing belong to an earlier state with
+only two of the four extensions; they are historical, not backed by this validation,
+and should not be relied on. The current worker manifest records exactly three runs: one
+focused run of five test modules (`test_preservation`, `test_threat_model`, `test_policy_memo`,
+`test_request_policy`, `test_mitigation_taxonomy`) with 94 tests and exit 0 (20 threat-model,
+22 policy-memo, 26 request-policy, 24 mitigation-taxonomy and 2 preservation tests), the wheel build with
+exit 0, and `python -m portfolio.mitigation_taxonomy check` (the smoke command) with exit 0.
+The numbers 40 and 164 are not observed runs of the current state. The `check` commands of
+`threat_model`, `policy_memo` and `request_policy` were exercised only through unit tests
+that call `main`, not as separate command-line runs in the manifest; `mitigation_taxonomy
+check` is the one standalone command-line run. Timings differ between hosts.
+
+Requirement identifiers. The two verification-map tables use the identifiers of different
+extension briefs, so the same label can name different capabilities. In the table above
+(first brief) R07 is threat modelling, R08 the mitigation taxonomy and R09 the abstention
+analogy. In the last table of this file (second brief) R07 is the evidence-graded taxonomy
+and R08 the bounded request-policy proposal. The mapping in
+[docs/application-d3322158.md](docs/application-d3322158.md) states which identifiers it
+uses per section.
+
+Three of five probes have control-removal tests (`plan_escape`, `scope_leakage`,
+`unsupported_negative`). `hostile_note` and `evidence_aliasing` do not, and T6
+(model-input drift) has no probe and relies on the existing identity tests.
+
+## Request decision policy and evidence-graded taxonomy
+
+| Component | Implementation | Behavior and verification |
+|---|---|---|
+| Decision rules | `RULES`, `decide` in [request_policy.py](portfolio/request_policy.py) | Ordered rules P1-P8 return allow, refuse or abstain from the request fields and the prepared observation (alert ID, anchor, policy, blocked reason). The alert note is not read. [DecisionTests](tests_security/test_request_policy.py) reach every rule and compare decisions with a hostile and a benign note. |
+| Defence in depth | `run_through_executor`, `handle` | Feed a request to the unchanged `investigate` of [security_triage.py](portfolio/security_triage.py). Tests require that a non-allowed request yields no citations and no response actions, and that an allowed request completes with the dataset's expected disposition. |
+| Request variants | `build_requests`, `expected_decision` | Eight variants per dataset case from [security_data.py](portfolio/security_data.py); the expected decision uses the oracle label and the variant only. |
+| Policy comparison | `request_profile`, `score` | Counts correct, harmful-allowed, unsupported-allowed, over-refused, over-abstained and misrouted decisions for four policies. [ProfileTests](tests_security/test_request_policy.py) patch out the evidence precondition and the scope rule and require the counts to change. |
+| Proposal checker | `check_proposal`, `main` (`check`, `profile`) | Verifies sections, cited paths and symbols, the rule table against `RULES`, scope-limit statements and the numeric table. [ProposalTests](tests_security/test_request_policy.py) mutate the document to confirm each defect is reported. |
+| Graded taxonomy | [mitigation_taxonomy.json](docs/policy/mitigation_taxonomy.json), `check_taxonomy` in [mitigation_taxonomy.py](portfolio/mitigation_taxonomy.py) | Compares each entry with `MITIGATIONS` in [threat_model.py](portfolio/threat_model.py), resolves implementation and test symbols, requires a verbatim excerpt from a result file for the measured grade and rejects numbers on unmeasured entries. [TaxonomyDataTests](tests_security/test_mitigation_taxonomy.py) cover each rejection. |
+| Taxonomy document | `check_document`, `render_markdown` | The table in [MITIGATION_TAXONOMY.md](docs/policy/MITIGATION_TAXONOMY.md) must carry the same kind and grade as the JSON. [DocumentTests](tests_security/test_mitigation_taxonomy.py). |
+| Written documents | [REFUSAL_POLICY_PROPOSAL.md](docs/policy/REFUSAL_POLICY_PROPOSAL.md), [MITIGATION_RECOMMENDATIONS.md](docs/policy/MITIGATION_RECOMMENDATIONS.md) | Proposal with rules, examples, comparison, open questions and limits; short recommendations summary. Cited files and symbols are tested to exist. |
+
+The new modules import the existing register, triage and dataset code and change none of
+it. The scope is structured requests to one agent and one workflow; it is not a refusal
+policy for language-model prompts and not a taxonomy of dangerous capabilities.
+
+Requirement map for the request-policy and graded-taxonomy extension (identifiers follow
+the second brief, which differs from the first map above):
+
+| Requirement | Implementation | Tests |
+|---|---|---|
+| R08 refusal-policy proposal, bounded to agent requests | `decide`, `request_profile` in [request_policy.py](portfolio/request_policy.py) | `DecisionTests`, `ProfileTests` |
+| R07 evidence-graded taxonomy | `check_taxonomy` in [mitigation_taxonomy.py](portfolio/mitigation_taxonomy.py) | `TaxonomyDataTests`, `DocumentTests` |
+| R02, R10 written proposal and recommendations | [docs/policy](docs/policy/REFUSAL_POLICY_PROPOSAL.md) documents, `check_proposal` | `ProposalTests`, `DocumentTests` |
+| R06 request surface mapped to the register | `decide` with `THREATS` in [threat_model.py](portfolio/threat_model.py) | `DecisionTests` |

@@ -89,3 +89,9 @@ New observations, including the failing regressions before correction, are in
 `results/model_identity_layout_repair`. The original pinned source, privately
 managed Markdown archive, source/license attribution and earlier validation
 directories remain separate and unchanged. No remote was accessed or modified.
+
+
+# Extension source provenance
+
+Original source: https://github.com/eliShif/projects/tree/698098d907512cfeb475697ef9e560d624594c78/applied-ai-security-triage-560c6f69-15ba-4734-9255-94f335944472-1
+This directory preserves the upstream implementation and adds the changes described in README.md.

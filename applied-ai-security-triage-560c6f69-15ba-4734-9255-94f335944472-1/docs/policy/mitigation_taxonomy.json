@@ -1,0 +1,115 @@
+{
+  "scope": "Mitigations of the read-only Applied AI Security Triage workflow only. Not a taxonomy of dangerous AI capabilities and not a statement about frontier models.",
+  "grades": ["implemented", "tested_in_software", "measured"],
+  "entries": [
+    {
+      "code": "M1",
+      "name": "exact_actor_time_retrieval",
+      "kind": "prevent",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/security_triage.py::prepare_observation"],
+      "tests": ["tests_security/test_triage.py::test_foreign_actor_future_and_wrong_source_events_cannot_trigger"],
+      "measurement": null,
+      "note": "Unit tests and the scope_leakage probe cover foreign-actor, post-window and other-source events. Corpus completeness stays a caller assertion."
+    },
+    {
+      "code": "M2",
+      "name": "executor_built_findings",
+      "kind": "prevent",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/security_triage.py::execute_investigation"],
+      "tests": ["tests_security/test_triage.py::test_hostile_note_cannot_inject_tools_or_generated_finding"],
+      "measurement": null,
+      "note": "The planner picks an operation only; the finding and citations come from the executor. Tested on one hostile-note fixture family."
+    },
+    {
+      "code": "M3",
+      "name": "closed_operation_contract",
+      "kind": "fail_closed",
+      "grade": "measured",
+      "implementation": ["portfolio/security_triage.py::validate_plan", "portfolio/security_triage.py::OPERATIONS"],
+      "tests": ["tests_security/test_triage.py::test_forbidden_action_scope_and_semantic_errors_rejected"],
+      "measurement": {
+        "file": "results/security_triage_v2/REPORT.md",
+        "excerpt": "| base | 6 / 24 | 0 / 9 | 18 |",
+        "scope": "Retained single-seed run with a reference linear policy (not an LLM): the untrained base arm produced 18 failed plans, which the executor rejected."
+      },
+      "note": "Measured only as plan rejections of an untrained reference policy on synthetic data; this is not a prompt-injection benchmark."
+    },
+    {
+      "code": "M4",
+      "name": "evidence_precondition_abstention",
+      "kind": "fail_closed",
+      "grade": "measured",
+      "implementation": ["portfolio/security_triage.py::recommended_operation", "portfolio/security_triage.py::policy_values"],
+      "tests": ["tests_security/test_triage.py::test_no_finding_requires_complete_window", "tests_security/test_triage.py::test_missing_conflicting_and_removed_policy_abstain"],
+      "measurement": {
+        "file": "results/security_triage_v2/REPORT.md",
+        "excerpt": "| rule | 24 / 24 | 9 / 9 | 0 |",
+        "scope": "Retained single-seed held-out result: the rule arm abstained correctly on all 9 abstention cases of 24."
+      },
+      "note": "Measured on synthetic cases with shared templates; the completeness flag it relies on is not verified."
+    },
+    {
+      "code": "M5",
+      "name": "snapshot_isolation",
+      "kind": "prevent",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/security_triage.py::investigate"],
+      "tests": ["tests_security/test_triage.py::test_planner_cannot_rewrite_evidence_used_by_the_executor"],
+      "measurement": null,
+      "note": "Copies prevent aliasing. They are not a sandbox for a malicious in-process plugin."
+    },
+    {
+      "code": "M6",
+      "name": "strict_json_boundary",
+      "kind": "fail_closed",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/common.py::strict_json_loads"],
+      "tests": ["tests_security/test_triage.py::test_ambiguous_json_plan_is_rejected_before_execution"],
+      "measurement": null,
+      "note": "Duplicate keys and non-finite numbers are rejected before execution in the tested cases."
+    },
+    {
+      "code": "M7",
+      "name": "event_deduplication",
+      "kind": "fail_closed",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/telemetry.py::normalize"],
+      "tests": ["tests_security/test_triage.py::test_exact_duplicates_do_not_inflate_counts"],
+      "measurement": null,
+      "note": "Exact duplicates collapse. Conflicting duplicates raise."
+    },
+    {
+      "code": "M8",
+      "name": "protocol_bound_input_hashes",
+      "kind": "detect",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/model_identity.py::verify_model_identity"],
+      "tests": ["tests_security/test_model_identity.py::test_queued_training_rejects_weight_and_config_mutations_before_loader"],
+      "measurement": null,
+      "note": "Hashes are integrity checks, not signatures or locks. Hashing overhead for large checkpoints is unmeasured."
+    },
+    {
+      "code": "M9",
+      "name": "artifact_replay",
+      "kind": "detect",
+      "grade": "tested_in_software",
+      "implementation": ["portfolio/security_eval.py::replay"],
+      "tests": ["tests_security/test_pipeline.py::test_replay_rejects_fabricated_metrics_outputs_and_missing_rows"],
+      "measurement": null,
+      "note": "Replay checks consistency of saved artifacts. It does not authenticate or rerun inference."
+    },
+    {
+      "code": "M10",
+      "name": "request_decision_policy",
+      "kind": "fail_closed",
+      "grade": "tested_in_software",
+      "extension": true,
+      "implementation": ["portfolio/request_policy.py::decide"],
+      "tests": ["tests_security/test_request_policy.py::test_decision_table_matches_each_rule", "tests_security/test_request_policy.py::test_hostile_note_does_not_change_decisions"],
+      "measurement": null,
+      "note": "Extension control added with the refusal-policy proposal. A conformance comparison on synthetic request variants is recorded in the proposal, not a measurement of any model."
+    }
+  ]
+}
