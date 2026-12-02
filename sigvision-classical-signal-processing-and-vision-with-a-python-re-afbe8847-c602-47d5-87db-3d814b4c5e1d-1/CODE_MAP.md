@@ -62,3 +62,18 @@ Reused from the existing code: `power_spectrum` (Hann + radix-2 FFT), `detect_to
 `cfar_alpha`. Conventions: the state vector is `[x, y, vx, vy]`; process noise comes
 from a discrete white-noise-acceleration model (`Q = sigma_a^2 G G^T`); the tone
 Monte Carlo uses `eta = A^2 / (2 sigma^2)` as the per-sample SNR.
+
+## Learned corner detection extension
+
+| File | Contents |
+| --- | --- |
+| `sigvision/learned.py` | Data: `random_rects`, `build_split`, `build_dataset`, `Dataset.summary`, `layout_key`, `split_overlap`. Targets and augmentation: `corner_heatmap`, `apply_dihedral`, `dihedral_points`, `augment`. Decoding and metrics: `decode_peaks`, `Counts`, `evaluate`, `failure_slices`, `harris_detect`, `select_harris_threshold`. PyTorch: `build_model`, `predict_heatmaps`, `cnn_detect`, `select_cnn_threshold`, `TrainConfig`, `train_model`, `select_best_epoch`. Experiment and CLI: `run_learned_experiment`, `print_learned_report`, `main` |
+| `tests/test_learned.py` | NumPy-only data, augmentation, decoding, metric, slice and config tests. The PyTorch class (`TorchModelTests`, skipped without torch) covers shapes, loss decrease, checkpoint restore, seed reproducibility, the experiment report and the CLI. Failure cases include the CLI exiting with status 3 when torch is missing |
+| `requirements-learned.txt` | Optional CPU-only PyTorch dependency |
+| `docs/application-a6b2da3f.md` | Method, requirement mapping, test coverage and limits |
+
+Reused from the existing code: `make_scene`, `rect_corners`, `harris_corners` (`vision.py`)
+and `match_points` (`metrics.py`). Conventions: corners are `(row, col)` pixels.
+`apply_dihedral(arr, k, flip)` is `np.rot90(arr, k)` followed by an optional column flip,
+and `dihedral_points` maps coordinates the same way. Probability maps are sigmoid outputs
+with the input's H x W. Torch is imported only in `learned.py`, inside a guarded import.

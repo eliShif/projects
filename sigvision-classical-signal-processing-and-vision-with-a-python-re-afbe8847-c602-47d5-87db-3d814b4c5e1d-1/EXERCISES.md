@@ -96,3 +96,48 @@ before and after each change.
    chi-square confidence interval for the number of runs and steps used.
 6. **C++ port:** port the Kalman filter to `cpp/` with a native test and a parity
    test against `kalman_cv_filter`.
+
+## Learned corner detection extension
+
+### Walkthrough
+
+1. Read `build_dataset` and `build_split` in `sigvision/learned.py`. Follow how
+   `SeedSequence.spawn` separates the splits and how `layout_key` rejects duplicates. Then
+   print `build_dataset(0, 20, 5, 5).summary()`.
+2. Plot (or print) one scene, its `corner_heatmap` and the result of `augment` with
+   `max_noise=0`, and check that the heat-map peaks sit on the rotated rectangle corners.
+3. Step through one epoch of `train_model`: batch assembly, augmentation, loss with
+   `pos_weight`, validation decoding and the checkpoint rule in `_selection_key`.
+4. Run `.venv/bin/python -m sigvision.learned --quick --json report.json` and map each
+   printed block to `print_learned_report` and the matching keys in the JSON report.
+
+### Questions
+
+1. Why is the network fully convolutional, and what does its 11x11 px receptive field
+   imply for rectangles smaller or larger than that?
+2. Why is `pos_weight` needed for this target, and how would precision and recall move if
+   it were raised to 20?
+3. Why are the decoding threshold and the Harris `rel_threshold` chosen on validation
+   rather than on the test split? What would tuning on test hide?
+4. The augmented model also sees extra noise. How would you separate the effect of the
+   geometric transforms from the effect of the noise in the ablation?
+5. `evaluate` counts every detection near a true corner as a true positive. Construct a
+   case where this inflates precision, and describe a one-to-one matching that would not.
+6. Which slice in `failure_slices` would you expect to reveal a contrast-dependent miss,
+   and why does it report recall only?
+
+### Change exercises
+
+1. **One-to-one matching:** add Hungarian or greedy one-to-one assignment to the metric,
+   keep `match_points` for the existing code, and test a case with two detections on one corner.
+2. **Multi-seed report:** run `run_learned_experiment` over several seeds and report the
+   mean and spread of test F1 for the CNN, the ablation and Harris.
+3. **Harder scenes:** add rotated, touching or overlapping rectangles to `random_rects`
+   and record which slices degrade first for each detector.
+4. **Augmentation split:** add `--aug-geometric-only` and `--aug-noise-only` modes and
+   compare them with the current ablation on the same seed.
+5. **Sub-pixel corners:** add an offset-regression head and score the localisation error
+   against `rect_corners`.
+6. **Deployment path:** export the selected checkpoint to TorchScript or ONNX, measure CPU
+   inference latency with `perf.time_calls_us`, and decide which layers could move to the
+   C++ core (`conv2d` already exists there).

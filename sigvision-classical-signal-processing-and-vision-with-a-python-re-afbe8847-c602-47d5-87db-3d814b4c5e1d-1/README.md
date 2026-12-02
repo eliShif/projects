@@ -141,3 +141,32 @@ The current version of this document is [README.verified-c5cd811cee2c.md](README
 ## Current version
 
 The current version of this document is [README.verified-21a21f0d16c7.md](README.verified-21a21f0d16c7.md).
+
+## Learned corner detection extension (PyTorch)
+
+`sigvision/learned.py` trains a small fully-convolutional PyTorch network to predict a corner heat map on the existing synthetic rectangle scenes (`make_scene`, `rect_corners`). It scores the network with `match_points` precision/recall against the same ground truth as the Harris baseline, on the same held-out scenes and noise levels. The module covers seeded train/validation/test splits with duplicate-layout rejection, rotation/flip/noise augmentation, checkpoint and threshold selection on validation, failure slices (noise level, rectangle count, contrast, size) and a no-augmentation ablation. PyTorch is optional and installed separately, so `requirements.txt` is unchanged.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-learned.txt
+make build
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m sigvision.learned --quick
+```
+
+Without PyTorch, the PyTorch-dependent tests are skipped and `python -m sigvision.learned` exits with status 3. Method, requirement mapping, test coverage and limits are in [docs/application-a6b2da3f.md](docs/application-a6b2da3f.md). The data is synthetic, and no figures from this extension are recorded until a run is observed.
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-cc353c4bee07.md)
+- [docs/application-a6b2da3f.md](docs/application-a6b2da3f.verified-67313da737c7.md)
+- [VALIDATION.md](VALIDATION.verified-828e4938e952.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-a534bf96c3e2.md)
+
+## Current version
+
+The current version of this document is [README.verified-adb35e7175fe.md](README.verified-adb35e7175fe.md).

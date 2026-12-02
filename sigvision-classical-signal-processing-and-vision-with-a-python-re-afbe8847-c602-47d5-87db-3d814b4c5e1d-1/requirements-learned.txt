@@ -1,0 +1,5 @@
+# Optional dependency for sigvision.learned (CNN corner detection).
+# CPU-only PyTorch wheels; install after requirements.txt:
+#   .venv/bin/pip install -r requirements-learned.txt
+--index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
