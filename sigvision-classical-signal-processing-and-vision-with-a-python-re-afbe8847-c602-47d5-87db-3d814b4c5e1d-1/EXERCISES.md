@@ -141,3 +141,56 @@ before and after each change.
 6. **Deployment path:** export the selected checkpoint to TorchScript or ONNX, measure CPU
    inference latency with `perf.time_calls_us`, and decide which layers could move to the
    C++ core (`conv2d` already exists there).
+
+## Differentiable Gaussian splatting extension
+
+### Walkthrough
+
+1. Read `look_at` and `project_points` in `sigvision/splat3d.py`. Build a camera at
+   `(0, -4, 0)` looking at the origin, project a few points by hand, and compare the result
+   with `test_axis_camera_projection_matches_pinhole_formula`.
+2. Read `project_gaussians` and derive `J J^T` for the pinhole projection on paper. Check
+   that the off-diagonal term vanishes on the optical axis and grows towards the image border.
+3. Step through `render` for two Gaussians: per-pixel alpha, the depth sort, `cumprod`
+   transmittance and the background term. Reproduce the centre pixel of
+   `test_depth_order_and_input_order_invariance` by hand.
+4. Run `.venv/bin/python -m sigvision.splat3d --quick --json splat.json` and map each printed
+   block to `print_splat_report` and to the keys in the JSON report. Compare the training,
+   validation and test PSNR at the selected iteration.
+
+### Questions
+
+1. Why does the 2-D covariance of an isotropic Gaussian not depend on the camera rotation,
+   and what changes for an anisotropic Gaussian with its own rotation?
+2. What does the `blur` term (0.3 px^2) do for aliasing and for the invertibility of the
+   covariance? What would happen to tiny Gaussians without it?
+3. Sorting by centre depth is not exact when Gaussians overlap in depth. Construct two
+   Gaussians for which the per-pixel order differs from the centre order.
+4. Why are the parameters stored as `log_scale` and logits rather than directly? What would
+   Adam do to a raw opacity near 0 or 1?
+5. The held-out views sit between training views. Which failure modes of reconstruction
+   would this split hide, and how would you design a harder split?
+6. Why is the mean-training-colour image a useful lower baseline, and why is the
+   un-optimised initialisation a second, different one?
+7. Opacity pruning removes Gaussians, but render time also depends on image size. Which term
+   dominates the dense renderer's cost, and how does a tile-based rasteriser change it?
+
+### Change exercises
+
+1. **Anisotropic Gaussians:** add a per-Gaussian quaternion and three scales, build
+   `Sigma = R S S^T R^T`, and project it with `J W Sigma W^T J^T`. Extend the
+   finite-difference covariance test to the anisotropic case.
+2. **View-dependent colour:** replace the constant colour with degree-1 spherical harmonics
+   and add a scene whose colour depends on the viewing direction.
+3. **Densification:** split or clone Gaussians with large positional gradients every k
+   iterations, and compare the test PSNR and Gaussian count with the fixed-count fit on the
+   same seed.
+4. **Tile-based rendering:** bin Gaussians into 8x8 pixel tiles by their 3-sigma footprint,
+   render only the Gaussians of each tile, assert equality with `render` and compare times
+   with `perf.time_calls_us`.
+5. **Pose noise:** perturb the training camera poses, measure the drop in test PSNR, and try
+   optimising a small pose correction jointly with the Gaussians.
+6. **More metrics:** add SSIM next to PSNR, and report the matching error between fitted and
+   ground-truth Gaussian centres (for example with Hungarian assignment).
+7. **Multi-seed report:** repeat `run_splat_experiment` over several seeds and report the
+   mean and spread of test PSNR for the fitted model and both baselines.

@@ -15,3 +15,7 @@ The current version of this document is [HISTORY.verified-f24cdf733b21.md](HISTO
 ## Current version
 
 The current version of this document is [HISTORY.verified-f05ee9fc1f69.md](HISTORY.verified-f05ee9fc1f69.md).
+
+## Current version
+
+The current version of this document is [HISTORY.verified-a8bed5519551.md](HISTORY.verified-a8bed5519551.md).

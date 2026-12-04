@@ -77,3 +77,19 @@ and `match_points` (`metrics.py`). Conventions: corners are `(row, col)` pixels.
 `apply_dihedral(arr, k, flip)` is `np.rot90(arr, k)` followed by an optional column flip,
 and `dihedral_points` maps coordinates the same way. Probability maps are sigmoid outputs
 with the input's H x W. Torch is imported only in `learned.py`, inside a guarded import.
+
+## Differentiable Gaussian splatting extension
+
+| File | Contents |
+| --- | --- |
+| `sigvision/splat3d.py` | Cameras (NumPy): `Camera`, `look_at`, `focal_from_fov`, `ring_cameras`, `project_points`. Views and splits: `View`, `split_view_indices`, `check_disjoint_views`, `min_angle_deg`. Scenes and metrics: `GaussianScene`, `random_gaussian_scene`, `psnr`, `split_psnr`. PyTorch rendering: `project_gaussians`, `render`, `render_views`, `views_psnr`, `prune_by_opacity`. Fitting: `SplatParams`, `FitConfig`, `fit_splats`, `FitResult`. Experiment and CLI: `SplatDataset`, `build_splat_dataset`, `run_splat_experiment`, `print_splat_report`, `main` |
+| `tests/test_splat3d.py` | NumPy-only camera, split, scene, PSNR and config tests (always run). `TorchRenderTests`: projection vs. pinhole formula and finite-difference Jacobian, analytic single-Gaussian profile, depth ordering, behind-camera culling, `gradcheck`, invalid inputs, pruning. `TorchFitTests`: validation schedule, checkpoint restore, reproducibility, leakage rejection, experiment report and CLI |
+| `docs/application-d535cfc5.md` | Method, requirement mapping, test coverage and limits |
+
+Reused from the existing code: `TorchUnavailable` and `_require_int` (`learned.py`) and
+`time_calls_us` (`perf.py`). Conventions: camera axes +x right, +y down, +z forward;
+`x_cam = R x_world + t`; pixel `(row, col)` has image coordinates `(v, u)`, and the principal
+point is the image centre. Images are `(H, W, 3)` in [0, 1]. Parameters are stored
+unconstrained (`log_scale`, colour and opacity logits) and activated before `render`. The
+ground truth uses the random stream `SeedSequence([seed, 0])` and the initialisation uses
+`SeedSequence([seed, 1])`.

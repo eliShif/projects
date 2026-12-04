@@ -170,3 +170,28 @@ Without PyTorch, the PyTorch-dependent tests are skipped and `python -m sigvisio
 ## Current version
 
 The current version of this document is [README.verified-adb35e7175fe.md](README.verified-adb35e7175fe.md).
+
+## Differentiable Gaussian splatting extension (PyTorch, CPU)
+
+`sigvision/splat3d.py` adds a small 3D reconstruction experiment. A seeded synthetic scene of isotropic, coloured 3D Gaussians is rendered from known pinhole cameras on a ring. A new set of Gaussians is fitted from a random initialisation to the training views through a differentiable splatting renderer: perspective projection of means and covariances, then depth-sorted alpha compositing. The number of iterations is selected on validation views, and PSNR is reported on held-out test views next to two baselines (the un-optimised initialisation and the mean training colour). A pruning experiment reports PSNR and CPU render time against the number of Gaussians kept by opacity. It uses the existing optional PyTorch dependency, so `requirements.txt` is unchanged.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-learned.txt
+make build
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m sigvision.splat3d --quick
+```
+
+Without PyTorch, the rendering and fitting tests are skipped and `python -m sigvision.splat3d` exits with status 3. This is a CPU teaching prototype on synthetic data: isotropic Gaussians, constant colour, no densification, no CUDA rasteriser and no real images. Method, requirement mapping, test coverage and limits are in [docs/application-d535cfc5.md](docs/application-d535cfc5.md). No figures from this extension are recorded until a run is observed.
+
+## Current verified documentation (this version)
+
+- [README.md](README.verified-3f3daec4e983.md)
+- [docs/application-a6b2da3f.md](docs/application-a6b2da3f.verified-6660c2073ac8.md)
+- [VALIDATION.md](VALIDATION.verified-e0244476026e.md)
+
+## Current verified documentation (this version)
+
+- [VALIDATION.md](VALIDATION.verified-098f5c2cc364.md)
