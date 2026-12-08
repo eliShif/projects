@@ -7,7 +7,7 @@ Runnable projects, documented experiments and reproducible evaluation. Each proj
 <!-- job-pilot-project-index:start -->
 | Project | Purpose |
 |---|---|
-| [applied-ai-portfolio](applied-ai-portfolio-ab6448aa-5f7a-4406-ac55-1d7099761839-1/) | Python projects for building and checking data and AI workflows. |
+| [applied-ai-portfolio](applied-ai-portfolio-ab6448aa-5f7a-4406-ac55-1d7099761839-1/) | Events from several sources arrive with duplicates, invalid records, conflicting versions and out-of-order batches. They must be loaded into a queryable model and checked before their metrics are used. |
 | [sigvision: differentiable 3D Gaussian splatting extension (PyTorch, CPU)](sigvision-classical-signal-processing-and-vision-with-a-python-re-afbe8847-c602-47d5-87db-3d814b4c5e1d-1/) | Classical signal-processing and vision kernels (FFT, adaptive-threshold detection, filtering, convolution, corner detection) are often prototyped in Python and then re-implemented in C++. |
 | [Applied AI Security Triage: threat register, mitigation taxonomy and request-policy extension](applied-ai-security-triage-560c6f69-15ba-4734-9255-94f335944472-1/) | Queued ML experiments can load changed weights, tokenizers or configurations after their protocol is frozen, undermining reproducibility. Security-triage workflows also need findings tied to scoped evidence, explicit abstention and recoverable execution. |
 | [APLITUSICK — tested pets-API extension (TypeScript)](aplitusick-tested-pets-api-extension-typescript-54a5d041-787a-45ba-b6ac-46424be5a4f0-3/) | אתר לימוד בעברית (RTL) לקראת מבחן בכימיה אורגנית, בנוי ב-Next.js. כולל 12 נושאי לימוד מלאים, כל אחד עם: |

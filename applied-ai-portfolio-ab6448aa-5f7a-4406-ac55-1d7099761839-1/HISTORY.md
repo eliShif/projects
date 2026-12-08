@@ -1,8 +1,9 @@
-# Original project records
+# Historical and supporting records
 
-These records come from the original project and are retained without moving or rewriting their contents. They are not all current validation reports; each research report describes its own dataset, date and experimental scope. Earlier published versions remain available through Git history.
+These original records are retained without moving or rewriting their contents. They are not all current validation reports. Follow [the current documentation](DOCUMENTATION.md) first; each research report describes its own dataset, date and experimental scope.
 
 - [docs/agent-evaluation.md](docs/agent-evaluation.md)
+- [docs/application-ab6448aa.md](docs/application-ab6448aa.md)
 - [docs/coverage.md](docs/coverage.md)
 - [docs/edge-vision.md](docs/edge-vision.md)
 - [docs/evidence-agent.md](docs/evidence-agent.md)
@@ -10,6 +11,7 @@ These records come from the original project and are retained without moving or 
 - [docs/operations.md](docs/operations.md)
 - [docs/security-telemetry.md](docs/security-telemetry.md)
 - [docs/small-lm.md](docs/small-lm.md)
+- [EMPLOYER_CONTEXT.md](EMPLOYER_CONTEXT.md)
 - [results/adapter_tuning/REPORT.md](results/adapter_tuning/REPORT.md)
 - [results/agent_eval/REPORT.md](results/agent_eval/REPORT.md)
 - [results/edge_vision/REPORT.md](results/edge_vision/REPORT.md)

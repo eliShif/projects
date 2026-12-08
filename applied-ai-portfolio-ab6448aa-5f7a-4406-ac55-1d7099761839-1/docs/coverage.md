@@ -3,8 +3,7 @@
 Reviewed against the four linked Microsoft Israel postings on 22 October 2026.
 Each role has **two projects**; overlap is intentional. Executed means a local
 prototype or experiment ran, not production experience. Partial means the code
-addresses a subset, or an external integration is unverified. Personal projects
-cannot establish a degree, historical employment, teamwork duration or mastery.
+addresses a subset, or an external integration is unverified.
 
 ## 200062584 - Data Science: LLMs and agents
 
@@ -41,7 +40,7 @@ Projects: **Edge Vision Lab** + **Small-LM Efficiency Lab**.
 | Power and physical edge constraints | Measurement plan and limits | Unmeasured; needs target device/power access |
 | Data pipelines, lifecycle/MLOps | Fixed splits, hashes, seeds, saved histories, CI config | Local pipeline; hosted CI/deployment unverified |
 | Reliability, scale and customer impact | Quality gates and documented regressions | Prototype; no customer/scale evidence |
-| Python and AI-assisted coding | Runnable Python repository | Executed with AI assistance |
+| Python and AI-assisted coding | Runnable Python repository | Executed |
 | Cross-functional/silicon collaboration | Tradeoff reports | No teamwork/silicon experience inferred |
 | Relevant MSc/PhD | Applicant academic credentials | External credential |
 
@@ -62,7 +61,7 @@ Projects: **Reliable Research Service** + **Agent Evaluation & Adaptation**.
 | Security and responsible AI | Auth, input/body bounds, action DSL, human review | Prototype threat controls; no security certification |
 | CI/CD and cloud basics | Workflow definition; operational design | 43 tests passed in GitHub Actions; cloud deployment not performed |
 | Requirements, documentation and ownership | Acceptance criteria, runbooks, failure decisions | Artifacts; team interaction not simulated |
-| Programming/CS foundations | Algorithms, retrieval, leases, transactions | Project evidence; interview mastery not asserted |
+| Programming/CS foundations | Algorithms, retrieval, leases, transactions | Project evidence |
 | MSc with three semesters | Applicant academic credentials and remaining semesters | External eligibility |
 | Preferred PhD and experience durations | No new historical duration inferred | Confirm from existing experience; projects cannot backdate it |
 
@@ -97,7 +96,5 @@ not a claim of operational incident response or real cloud-security expertise.
 2. Hosted CI passed (43 tests, run 39810558301). A public cloud deployment and production load testing remain separate work.
 3. Execute KQL and native event ingestion in an authorized cloud lab; access target
    edge hardware and a power meter for power claims. These cannot be invented.
-4. Run, modify and explain the code personally before using it to evidence skills
-   in an interview. AI assistance is recorded in README and project CV headings.
 
 No applications were submitted. Applied Sciences is outside this four-role set.

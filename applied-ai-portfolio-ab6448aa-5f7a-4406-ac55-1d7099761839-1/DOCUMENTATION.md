@@ -2,19 +2,19 @@
 
 This is the entry point for the current project version. Software validation and research measurements have separate scopes; a passed test is not a measured model-quality improvement.
 
-- [README.md](README.md): project overview
-- [Validation record](VALIDATION.md)
+## Guides
+
 - [CODE_MAP.md](CODE_MAP.md)
 - [EXERCISES.md](EXERCISES.md)
 - [UPSTREAM.md](UPSTREAM.md)
 
-## Extension documents
+## Current validation and revised technical records
 
-- [docs/application-ab6448aa.md](docs/application-ab6448aa.md)
+- [Validation](VALIDATION.md)
 
 ## Research evidence and history
 
-[Original project records](HISTORY.md) remain available with their original scope and dates. Retained historical outcomes were not necessarily rerun by the current software validation.
+[Earlier measurements, supporting reports and validation history](HISTORY.md) remain available with their original scope and dates. Retained historical outcomes were not necessarily rerun by the current software validation.
 
 ## Role-specific context
 
