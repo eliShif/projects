@@ -7,6 +7,7 @@ Runnable projects, documented experiments and reproducible evaluation. Each proj
 <!-- job-pilot-project-index:start -->
 | Project | Purpose |
 |---|---|
+| [applied-ai-portfolio](applied-ai-portfolio-c02c1b2f-cedc-497c-ae4b-b8f6b118cade-1/) | Event data from several sources arrives with duplicates, invalid records and out-of-order batches. |
 | [applied-ai-portfolio: pandas analysis, supervised scikit-learn detector and LLM-validation extension](applied-ai-portfolio-ab6448aa-5f7a-4406-ac55-1d7099761839-1/) | Python projects for building and checking data and AI workflows. |
 | [sigvision: differentiable 3D Gaussian splatting extension (PyTorch, CPU)](sigvision-classical-signal-processing-and-vision-with-a-python-re-afbe8847-c602-47d5-87db-3d814b4c5e1d-1/) | Classical signal-processing and vision kernels (FFT, adaptive-threshold detection, filtering, convolution, corner detection) are often prototyped in Python and then re-implemented in C++. |
 | [Applied AI Security Triage: threat register, mitigation taxonomy and request-policy extension](applied-ai-security-triage-560c6f69-15ba-4734-9255-94f335944472-1/) | Queued ML experiments can load changed weights, tokenizers or configurations after their protocol is frozen, undermining reproducibility. Security-triage workflows also need findings tied to scoped evidence, explicit abstention and recoverable execution. |

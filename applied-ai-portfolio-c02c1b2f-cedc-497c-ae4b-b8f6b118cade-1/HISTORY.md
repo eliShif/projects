@@ -1,0 +1,27 @@
+# Historical and supporting records
+
+These original records are retained without moving or rewriting their contents. They are not all current validation reports. Follow [the current documentation](DOCUMENTATION.md) first; each research report describes its own dataset, date and experimental scope.
+
+- [docs/agent-evaluation.md](docs/agent-evaluation.md)
+- [docs/application-ab6448aa.md](docs/application-ab6448aa.md)
+- [docs/application-e1dafd88.md](docs/application-e1dafd88.md)
+- [docs/coverage.md](docs/coverage.md)
+- [docs/edge-vision.md](docs/edge-vision.md)
+- [docs/evidence-agent.md](docs/evidence-agent.md)
+- [docs/evidence-failure-analysis.md](docs/evidence-failure-analysis.md)
+- [docs/operations.md](docs/operations.md)
+- [docs/security-telemetry.md](docs/security-telemetry.md)
+- [docs/small-lm.md](docs/small-lm.md)
+- [DOCUMENTATION.verified-966e1743f182.md](DOCUMENTATION.verified-966e1743f182.md)
+- [EMPLOYER_CONTEXT.md](EMPLOYER_CONTEXT.md)
+- [HISTORY.verified-f36c945c951d.md](HISTORY.verified-f36c945c951d.md)
+- [pandas-smoke-out/REPORT.md](pandas-smoke-out/REPORT.md)
+- [README.verified-09df31d71fae.md](README.verified-09df31d71fae.md)
+- [results/adapter_tuning/REPORT.md](results/adapter_tuning/REPORT.md)
+- [results/agent_eval/REPORT.md](results/agent_eval/REPORT.md)
+- [results/edge_vision/REPORT.md](results/edge_vision/REPORT.md)
+- [results/evidence_agent_dev/REPORT.md](results/evidence_agent_dev/REPORT.md)
+- [results/evidence_agent_test/REPORT.md](results/evidence_agent_test/REPORT.md)
+- [results/small_lm/REPORT.md](results/small_lm/REPORT.md)
+- [results/telemetry/REPORT.md](results/telemetry/REPORT.md)
+- [VALIDATION.verified-b420fbf95a62.md](VALIDATION.verified-b420fbf95a62.md)

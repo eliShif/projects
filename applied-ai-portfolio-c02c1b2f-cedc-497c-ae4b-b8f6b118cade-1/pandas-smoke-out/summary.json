@@ -1,0 +1,221 @@
+{
+  "experiment": "pandas-supervised-telemetry-v1",
+  "data_kind": "synthetic",
+  "provenance": {
+    "utc": "2026-12-18T16:25:29.147210+00:00",
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "processor": ""
+  },
+  "episodes": {
+    "train": 60,
+    "validation": 40,
+    "test": 60
+  },
+  "warehouse_load": {
+    "inserted": 4040,
+    "unchanged": 0,
+    "conflicts": 0,
+    "rejected_recorded": 0
+  },
+  "data_quality": {
+    "rows": 4040,
+    "actors": 160,
+    "null_cells": 0,
+    "duplicate_ids": 0,
+    "unknown_kinds": 0,
+    "negative_timestamps": 0,
+    "problems": []
+  },
+  "sql_pandas_mismatches": [],
+  "feature_columns": [
+    "n_login_success",
+    "n_login_failure",
+    "n_role_change",
+    "n_pod_exec",
+    "n_secret_read",
+    "n_events",
+    "n_countries",
+    "n_ips",
+    "span_seconds",
+    "n_prod_secret_reads",
+    "max_failures_120s",
+    "failure_ratio"
+  ],
+  "supervised": {
+    "selected_model": "logistic_regression",
+    "validation": {
+      "logistic_regression": {
+        "average_precision": 1.0,
+        "roc_auc": 1.0
+      },
+      "random_forest": {
+        "average_precision": 1.0,
+        "roc_auc": 1.0
+      }
+    },
+    "selected_threshold": 0.8448444072946971,
+    "test": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 15,
+      "fp": 0,
+      "tn": 45,
+      "fn": 0,
+      "false_positive_rate": 0.0,
+      "recall_ci95": [
+        0.7961166989641515,
+        1.0
+      ],
+      "false_positive_rate_ci95": [
+        0.0,
+        0.07865159873288836
+      ],
+      "roc_auc": 1.0,
+      "average_precision": 1.0,
+      "threshold": 0.8448444072946971,
+      "actors": 60,
+      "positives": 15
+    },
+    "majority_baseline_test": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 45,
+      "fn": 15,
+      "false_positive_rate": 0.0,
+      "recall_ci95": [
+        0.0,
+        0.20388330103584862
+      ],
+      "false_positive_rate_ci95": [
+        0.0,
+        0.07865159873288836
+      ],
+      "roc_auc": 0.5,
+      "average_precision": 0.25,
+      "threshold": 0.5,
+      "actors": 60,
+      "positives": 15
+    },
+    "test_by_scenario": {
+      "benign": {
+        "actors": 45,
+        "flagged": 0
+      },
+      "burst_then_success": {
+        "actors": 4,
+        "flagged": 4
+      },
+      "privilege_and_secrets": {
+        "actors": 4,
+        "flagged": 4
+      },
+      "slow_password_guessing": {
+        "actors": 3,
+        "flagged": 3
+      },
+      "workload_exec": {
+        "actors": 4,
+        "flagged": 4
+      }
+    },
+    "validation_permutation_importance": [
+      {
+        "feature": "n_prod_secret_reads",
+        "mean_decrease": 0.0683846447669977
+      },
+      {
+        "feature": "n_secret_read",
+        "mean_decrease": 0.0683846447669977
+      },
+      {
+        "feature": "span_seconds",
+        "mean_decrease": 0.026882672882672865
+      },
+      {
+        "feature": "max_failures_120s",
+        "mean_decrease": 0.0057272727272727145
+      },
+      {
+        "feature": "failure_ratio",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_countries",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_events",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_ips",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_login_failure",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_login_success",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_pod_exec",
+        "mean_decrease": 0.0
+      },
+      {
+        "feature": "n_role_change",
+        "mean_decrease": 0.0
+      }
+    ]
+  },
+  "isolation_forest_test": {
+    "precision": 0.5263157894736842,
+    "recall": 0.6666666666666666,
+    "f1": 0.5882352941176471,
+    "tp": 10,
+    "fp": 9,
+    "tn": 36,
+    "fn": 5,
+    "false_positive_rate": 0.2,
+    "recall_ci95": [
+      0.41713547738519774,
+      0.8482367556028526
+    ],
+    "false_positive_rate_ci95": [
+      0.1089612680783129,
+      0.3382296911614202
+    ],
+    "roc_auc": 0.8488888888888889,
+    "average_precision": 0.5171104308861746,
+    "threshold": 0.5639989632594962,
+    "actors": 60,
+    "positives": 15
+  },
+  "integrity_problems": [],
+  "limitations": [
+    "Synthetic scenario generator: these scores do not measure real attack detection.",
+    "Features are hand-designed from the same scenario families that generate the labels, so the supervised scores are optimistic compared with unseen attack behaviour.",
+    "Authorized production maintenance (role change then secret read) is deliberately ambiguous without external context, so errors on those episodes are expected.",
+    "One seed per split and a single test evaluation: there is no repeated-seed variance estimate.",
+    "The decision threshold is chosen on a small validation split.",
+    "Per-actor pandas loops are fine for this size; no scale or latency claim is made."
+  ],
+  "insights": {
+    "findings": [
+      "On the held-out test split logistic_regression reaches F1 1.000 (ROC-AUC 1.000); Isolation Forest reaches F1 0.588 and the majority baseline F1 0.000.",
+      "The largest validation permutation importance belongs to n_prod_secret_reads (0.0684).",
+      "The data-quality and SQL/pandas reconciliation checks found no problems."
+    ],
+    "recommendations": [
+      "Keep the supervised model as the candidate and the Isolation Forest as the reference baseline in later comparisons.",
+      "Repeat the experiment over several seeds before relying on any score difference: this run uses one seed per split."
+    ]
+  }
+}
