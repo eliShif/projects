@@ -17,3 +17,7 @@ These records come from the original project and are retained without moving or 
 - [results/evidence_agent_test/REPORT.md](results/evidence_agent_test/REPORT.md)
 - [results/small_lm/REPORT.md](results/small_lm/REPORT.md)
 - [results/telemetry/REPORT.md](results/telemetry/REPORT.md)
+
+## Current version
+
+The current version of this document is [HISTORY.verified-f36c945c951d.md](HISTORY.verified-f36c945c951d.md).
