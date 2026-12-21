@@ -78,5 +78,7 @@ acceptance command to isolate model/environment failures. Restore the previous
 code commit and database backup together if the schema changes. Current schema
 is initialization-only: schema migration tooling has not been implemented.
 
-The CI workflow runs tests on push/PR once published. It has not yet run on GitHub.
+The CI workflow runs tests on push/PR. When this guide was first written it had
+not yet run on GitHub; the README records a later GitHub Actions run of the
+43-test suite on 22 October 2026.
 No cloud deployment or compliance certification has been performed.

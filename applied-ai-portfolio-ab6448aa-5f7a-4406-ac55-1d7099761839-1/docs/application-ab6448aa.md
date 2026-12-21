@@ -7,25 +7,26 @@ bounded-agent pattern and to an MCP-style JSON-RPC tool server.
 
 The base source is commit `f06d214375d45572c92dae6e7229d5f1d652f05b` of
 https://github.com/eliShif/applied-ai-portfolio (attribution in `UPSTREAM.md`).
-Code changes are additive: existing modules, original tests and saved results
-are unchanged, and `.gitignore` keeps its original patterns with extra ignore
-patterns. Documentation changes are also additive:
+Code changes are additive: existing modules, original tests and saved
+measurements are unchanged, and `.gitignore` keeps its original patterns with
+extra ignore patterns. Documentation changes:
 
-- `README.md` keeps every original line, including the project table, the
-  original Scope paragraph and the original CI sentence. A general overview and
+- `README.md` keeps the project table, the dataset and model provenance notes
+  and the original CI sentence. A general overview and
   an "Original portfolio projects" heading are added below the title, and two
   sections, "Sports Event ETL extension" and "Log event warehouse", are appended
   at the end. The first appended section links to this document, `CODE_MAP.md`,
   `EXERCISES.md` and `UPSTREAM.md`.
-- `docs/coverage.md`, `docs/operations.md` and every other original document
-  are unchanged. No revised copies of original documents are added; the
-  extension is described in the `README.md` additions, in this file and in the
-  new files listed under "Added files".
+- Blanket authorship and mastery statements are removed from `README.md`,
+  `docs/coverage.md` and the two evidence-agent reports, and the CI status note
+  in `docs/operations.md` is dated. Results, run commands and technical limits
+  are kept. No revised copies of original documents are added; the extension is
+  described in the `README.md` additions, in this file and in the new files
+  listed under "Added files".
 - Three navigation and record files are added at the repository root:
   `DOCUMENTATION.md` (documentation index that links the README, this
   document, `CODE_MAP.md`, `EXERCISES.md`, `UPSTREAM.md` and the files below),
-  `HISTORY.md` (index of the original project reports, linked without changes
-  to their content) and `VALIDATION.md` (commands, exit codes and output
+  `HISTORY.md` (index of the original project reports) and `VALIDATION.md` (commands, exit codes and output
   SHA-256 values recorded by the verification runner).
 
 All data is **synthetic** and produced by a seeded generator. Team, player and
@@ -243,7 +244,7 @@ extension tests:
   table remains unchanged in `README.md`), `DOCUMENTATION.md` (documentation
   index), `HISTORY.md` (index of original project reports) and `VALIDATION.md`
   (verification-runner record).
-- `README.md` additions (original lines unchanged): the overview and heading
+- `README.md` additions: the overview and heading
   below the title, and the "Sports Event ETL extension" and "Log event
   warehouse" sections at the end.
 
@@ -349,7 +350,7 @@ A verification run on CPU completed these commands with exit code 0:
 
 The standalone `portfolio.sports_etl` command was not part of this run; its
 command-line path is exercised by the tests. A general overview was also added
-at the top of `README.md`, keeping the original lines.
+at the top of `README.md`.
 
 One further limit of the log warehouse checks: a rejected record with a missing
 or invalid timestamp has no event date, so the daily missing-value check does
