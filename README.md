@@ -7,6 +7,7 @@ Runnable projects, documented experiments and reproducible evaluation. Each proj
 <!-- job-pilot-project-index:start -->
 | Project | Purpose |
 |---|---|
+| [applied-ai-portfolio: representation lab extension](applied-ai-portfolio-representation-lab-extension-6eae8f1b-36dc-4a49-9668-14f4d4c7e34f-1/) | \| Opening \| Project 1 \| Project 2 \| \|---\|---\|---\| \| 200062584 - Data Science: LLMs and agents \| `agent_eval` - controlled LLM/agent experiments \| `reliable_service` - retrieval, failure recovery and traceable AI workflows \| \| 200047371 -… |
 | [applied-ai-portfolio](applied-ai-portfolio-c02c1b2f-cedc-497c-ae4b-b8f6b118cade-1/) | Event data from several sources arrives with duplicates, invalid records and out-of-order batches. |
 | [applied-ai-portfolio: pandas analysis, supervised scikit-learn detector and LLM-validation extension](applied-ai-portfolio-ab6448aa-5f7a-4406-ac55-1d7099761839-1/) | Python projects for building and checking data and AI workflows. |
 | [sigvision: differentiable 3D Gaussian splatting extension (PyTorch, CPU)](sigvision-classical-signal-processing-and-vision-with-a-python-re-afbe8847-c602-47d5-87db-3d814b4c5e1d-1/) | Classical signal-processing and vision kernels (FFT, adaptive-threshold detection, filtering, convolution, corner detection) are often prototyped in Python and then re-implemented in C++. |
